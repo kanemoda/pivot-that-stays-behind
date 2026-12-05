@@ -109,6 +109,9 @@ Code, and Gemini (Google).
 Efe Deniz Bağlar. *The pivot that stays behind: an average-case analysis of libstdc++'s std::sort.*
 Version 1.0. Zenodo, 2026. https://doi.org/10.5281/zenodo.24848057
 
+To cite all versions (this DOI always resolves to the latest one):
+https://doi.org/10.5281/zenodo.24848056
+
 ```bibtex
 @misc{baglar2026pivot,
   author    = {Ba{\u{g}}lar, Efe Deniz},
