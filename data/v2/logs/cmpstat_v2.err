@@ -1,0 +1,6 @@
+#se n=10000 ratio 1.058167 se_ratio 0.000104
+#time n=10000 runs=40000 threads=12 seconds=3.35
+#se n=100000 ratio 1.052054 se_ratio 0.000210
+#time n=100000 runs=6000 threads=12 seconds=5.71
+#se n=1000000 ratio 1.047951 se_ratio 0.000519
+#time n=1000000 runs=700 threads=12 seconds=8.11

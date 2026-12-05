@@ -1,0 +1,14 @@
+# build products, downloads and the two non-distributed headers (README.md, "Third-party sources")
+/bin/
+/third_party/
+/code/sim/realsort_copies.h
+/code/patch/sort_patch_copies.h
+/code/checks_libs/libcxx_introsort_copy.h
+__pycache__/
+*.pyc
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.toc
+/code/checks_libs/gcc13_introsort_copy.h
+/code/checks_libs/msvc_sort_copy.h

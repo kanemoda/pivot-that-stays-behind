@@ -1,0 +1,94 @@
+1b. Law of c (left child size = pivot rank), exact:
+  m= 4  med3(m): p in [-1]   med3(m-1): p in [0]   max2(m-1): p in [1, 2, 3]
+  m= 5  med3(m): p in [-1]   med3(m-1): p in [0, 3]   max2(m-1): p in [1, 2, 4]
+  m= 6  med3(m): p in [-1]   med3(m-1): p in [0, 2, 4]   max2(m-1): p in [1, 3, 5]
+  m= 7  med3(m): p in [-1]   med3(m-1): p in [0, 2, 4, 5]   max2(m-1): p in [1, 3, 6]
+  m= 8  med3(m): p in [-1]   med3(m-1): p in [0, 2, 3, 5, 6]   max2(m-1): p in [1, 4, 7]
+  m= 9  med3(m): p in [-1]   med3(m-1): p in [0, 2, 3, 5, 6, 7]   max2(m-1): p in [1, 4, 8]
+  m=10  med3(m): p in [-1]   med3(m-1): p in [0, 2, 3, 4, 6, 7, 8]   max2(m-1): p in [1, 5, 9]
+  m=11  med3(m): p in [-1]   med3(m-1): p in [0, 2, 3, 4, 6, 7, 8, 9]   max2(m-1): p in [1, 5, 10]
+  m=12  med3(m): p in [-1]   med3(m-1): p in [0, 2, 3, 4, 5, 7, 8, 9, 10]   max2(m-1): p in [1, 6, 11]
+  mismatches: 0
+
+1b. P(p' = last-1 of right child), overall and for every c:
+  m= 4  p=0: 1/2 (per c: 1/2)   p=3: 1 (per c: 1)
+  m= 5  p=0: 1/2 (per c: 1/2)   p=4: 1 (per c: 1)
+  m= 6  p=0: 1/2 (per c: 1/2)   p=5: 1 (per c: 1)
+  m= 7  p=0: 1/2 (per c: 1/2)   p=6: 1 (per c: 1)
+  m= 8  p=0: 1/2 (per c: 1/2)   p=7: 1 (per c: 1)
+  m= 9  p=0: 1/2 (per c: 1/2)   p=8: 1 (per c: 1)
+  m=10  p=0: 1/2 (per c: 1/2)   p=9: 1 (per c: 1)
+  m=11  p=0: 1/2 (per c: 1/2)   p=10: 1 (per c: 1)
+  m=12  p=0: 1/2 (per c: 1/2)   p=11: 1 (per c: 1)
+
+    "none": p' uniform on 0..s-1 for every c: True
+
+1c. p = 1..m-2 ("S" = sampled: 1 or mid). P(p' = 0), P(p' = 1), P(p' = mid), P(p' = last-1).
+    Events overlap when s <= 3 (s=1: 0=mid=last-1; s=2: 1=mid=last-1; s=3: 1=mid).
+  m=4 (mid=2)
+    p= 1S  0      5/6         1      1/6         mid    5/6         last-1 5/6       
+    p= 2S  0      1           1      0           mid    2/3         last-1 2/3       
+  m=5 (mid=2)
+    p= 1S  0      2/3         1      1/4         mid    3/4         last-1 5/6       
+    p= 2S  0      5/6         1      1/6         mid    2/3         last-1 2/3       
+    p= 3   0      1/2         1      1/2         mid    1/2         last-1 0         
+  m=6 (mid=3)
+    p= 1S  0      29/60       1      1/3         mid    41/60       last-1 5/6       
+    p= 2   0      7/10        1      7/30        mid    7/30        last-1 1/6       
+    p= 3S  0      4/5         1      1/5         mid    1/2         last-1 1/2       
+    p= 4   0      3/10        1      2/5         mid    7/10        last-1 0         
+  m=7 (mid=3)
+    p= 1S  0      2/5         1      19/60       mid    37/60       last-1 5/6       
+    p= 2   0      17/30       1      4/15        mid    4/15        last-1 1/6       
+    p= 3S  0      7/10        1      4/15        mid    8/15        last-1 1/2       
+    p= 4   0      1/2         1      3/10        mid    1/5         last-1 0         
+    p= 5   0      1/5         1      3/10        mid    3/5         last-1 0         
+  m=8 (mid=4)
+    p= 1S  0      137/420     1      29/105      mid    47/84       last-1 5/6       
+    p= 2   0      43/105      1      13/42       mid    2/7         last-1 1/6       
+    p= 3   0      23/42       1      5/14        mid    13/70       last-1 1/10      
+    p= 4S  0      24/35       1      26/105      mid    46/105      last-1 2/5       
+    p= 5   0      13/35       1      9/35        mid    13/35       last-1 0         
+    p= 6   0      1/7         1      8/35        mid    17/35       last-1 0         
+  m=9 (mid=4)
+    p= 1S  0      59/210      1      1/4         mid    61/120      last-1 5/6       
+    p= 2   0      11/35       1      61/210      mid    61/210      last-1 1/6       
+    p= 3   0      199/420     1      73/210      mid    89/420      last-1 1/10      
+    p= 4S  0      17/28       1      41/140      mid    9/20        last-1 2/5       
+    p= 5   0      13/28       1      1/4         mid    1/7         last-1 0         
+    p= 6   0      2/7         1      3/14        mid    11/28       last-1 0         
+    p= 7   0      3/28        1      5/28        mid    11/28       last-1 0         
+  m=10 (mid=5)
+    p= 1S  0      307/1260    1      23/105      mid    167/360     last-1 5/6       
+    p= 2   0      29/126      1      31/126      mid    2/7         last-1 1/6       
+    p= 3   0      17/45       1      439/1260    mid    19/84       last-1 1/10      
+    p= 4   0      113/252     1      439/1260    mid    67/420      last-1 1/15      
+    p= 5S  0      38/63       1      17/63       mid    97/252      last-1 1/3       
+    p= 6   0      8/21        1      3/14        mid    1/4         last-1 0         
+    p= 7   0      19/84       1      5/28        mid    31/84       last-1 0         
+    p= 8   0      1/12        1      1/7         mid    9/28        last-1 0         
+  m=11 (mid=5)
+    p= 1S  0      13/60       1      25/126      mid    107/252     last-1 5/6       
+    p= 2   0      5/28        1      263/1260    mid    173/630     last-1 1/6       
+    p= 3   0      43/140      1      9/28        mid    149/630     last-1 1/10      
+    p= 4   0      251/630     1      107/315     mid    11/63       last-1 1/15      
+    p= 5S  0      169/315     1      19/63       mid    2/5         last-1 1/3       
+    p= 6   0      89/210      1      33/140      mid    3/28        last-1 0         
+    p= 7   0      19/60       1      11/60       mid    17/60       last-1 0         
+    p= 8   0      11/60       1      3/20        mid    1/3         last-1 0         
+    p= 9   0      1/15        1      7/60        mid    4/15        last-1 0         
+  m=12 (mid=6)
+    p= 1S  0      599/3080    1      5/28        mid    601/1540    last-1 5/6       
+    p= 2   0      211/1540    1      109/660     mid    257/990     last-1 1/6       
+    p= 3   0      557/2310    1      433/1540    mid    151/630     last-1 1/10      
+    p= 4   0      1153/3465   1      1156/3465   mid    131/693     last-1 1/15      
+    p= 5   0      1753/4620   1      2257/6930   mid    631/4620    last-1 1/21      
+    p= 6S  0      71/132      1      31/110      mid    1621/4620   last-1 2/7       
+    p= 7   0      81/220      1      67/330      mid    119/660     last-1 0         
+    p= 8   0      4/15        1      26/165      mid    47/165      last-1 0         
+    p= 9   0      5/33        1      7/55        mid    49/165      last-1 0         
+    p=10   0      3/55        1      16/165      mid    37/165      last-1 0         
+  guess for P(last-1) [5/6 if p=1; 2/(mid+1) if p=mid; 2/((p+1)(p+2)) if 2<=p<mid; 0 if mid<p<=m-2]: 0 failures
+
+    per-c guess P(last-1 | p=1, c) = 1/2 + (c-2)/(2(m-3)): True
+    joint-law guess for mid < p <= m-2 (c <= p: p' = p-c; c > p: C(c-p-1+j,j)(c-2)_(c-p)(m-c-2)_j/(m-4)_(c-p+j) for j < s-1, 0 for j = s-1): 660 cells, 0 failures

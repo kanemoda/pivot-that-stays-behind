@@ -1,0 +1,48 @@
+libstdc++ testsuite before and after patch/introsort-pivot.diff (Section 10)
+
+target: x86_64-pc-linux-gnu, master 4f76e6b8a241, configure --disable-bootstrap --enable-languages=c,c++ --disable-multilib
+$ make -j12 check-target-libstdc++-v3
+  before: 20141 expected passes, 0 unexpected failures, 832 unsupported
+  after:  20141 expected passes, 0 unexpected failures, 832 unsupported
+$ GLIBCXX_TESTSUITE_STDS=98,11,17,20 make -j12 check-target-libstdc++-v3 RUNTESTFLAGS="conformance.exp=25_algorithms/* --target_board=unix\{,-D_GLIBCXX_DEBUG\}"
+  before: 6401 expected passes, 0 unexpected failures, 2444 unsupported
+  after:  6401 expected passes, 0 unexpected failures, 2444 unsupported
+$ contrib/compare_tests before after: no new failures
+
+== full testsuite, before the patch (summary of libstdc++.sum)
+		=== libstdc++ Summary ===
+# of expected passes		20141
+# of expected failures		129
+# of unsupported tests		832
+
+== full testsuite, after the patch (summary of libstdc++.sum)
+		=== libstdc++ Summary ===
+# of expected passes		20141
+# of expected failures		129
+# of unsupported tests		832
+
+== 25_algorithms, C++98/11/17/20, normal and debug mode, before the patch (summary of libstdc++.sum)
+		=== libstdc++ Summary for unix ===
+# of expected passes		3107
+# of unsupported tests		1298
+		=== libstdc++ Summary for unix/-D_GLIBCXX_DEBUG ===
+# of expected passes		3294
+# of expected failures		143
+# of unsupported tests		1146
+		=== libstdc++ Summary ===
+# of expected passes		6401
+# of expected failures		143
+# of unsupported tests		2444
+
+== 25_algorithms, C++98/11/17/20, normal and debug mode, after the patch (summary of libstdc++.sum)
+		=== libstdc++ Summary for unix ===
+# of expected passes		3107
+# of unsupported tests		1298
+		=== libstdc++ Summary for unix/-D_GLIBCXX_DEBUG ===
+# of expected passes		3294
+# of expected failures		143
+# of unsupported tests		1146
+		=== libstdc++ Summary ===
+# of expected passes		6401
+# of expected failures		143
+# of unsupported tests		2444

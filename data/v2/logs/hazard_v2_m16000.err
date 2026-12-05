@@ -1,0 +1,10 @@
+#se m=16000 t=0  P(E) 0.001118  m*P(p'<=1) 0.4157  m*P(p'<=5) 0.7019  m*P(p'=M_s) 0.3578  m*hazard 0.3130  m*maxpmf 0.8797  P(s>=K) 0.001118
+#time m=16000 t=0 samples=200000 threads=12 seconds=1.78
+#se m=16000 t=4000  P(E) 0.000000  m*P(p'<=1) 0.4996  m*P(p'<=5) 0.8502  m*P(p'=M_s) 0.4233  m*hazard 0.3439  m*maxpmf 1.2204  P(s>=K) 0.000005
+#time m=16000 t=4000 samples=200000 threads=12 seconds=1.74
+#se m=16000 t=8000  P(E) 0.000036  m*P(p'<=1) 0.6144  m*P(p'<=5) 1.0303  m*P(p'=M_s) 2.3451  m*hazard 0.4571  m*maxpmf 1.5415  P(s>=K) 0.000101
+#time m=16000 t=8000 samples=200000 threads=12 seconds=1.65
+#se m=16000 t=12000  P(E) 0.000000  m*P(p'<=1) 0.8614  m*P(p'<=5) 1.4932  m*P(p'=M_s) 0.4525  m*hazard 0.5856  m*maxpmf 1.3892  P(s>=K) 0.000000
+#time m=16000 t=12000 samples=200000 threads=12 seconds=1.76
+#se m=16000 t=15748  P(E) 0.000000  m*P(p'<=1) 0.8834  m*P(p'<=5) 0.9663  m*P(p'=M_s) 0.1600  m*hazard 0.5711  m*maxpmf 0.7019  P(s>=K) 0.000000
+#time m=16000 t=15748 samples=200000 threads=12 seconds=1.95

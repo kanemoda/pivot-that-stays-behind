@@ -1,0 +1,37 @@
+diff --git a/libstdc++-v3/include/bits/ranges_algo.h b/libstdc++-v3/include/bits/ranges_algo.h
+index f4c70dc70..8607994ff 100644
+--- a/libstdc++-v3/include/bits/ranges_algo.h
++++ b/libstdc++-v3/include/bits/ranges_algo.h
+@@ -2495,8 +2495,12 @@ namespace ranges
+ 	      }
+ 	    --__depth_limit;
+ 	    _Iter __cut = __detail::__unguarded_partition_pivot(__first, __last, __comp);
++	    // Place the pivot in its final position at __cut - 1.  Exclude it
++	    // from both partitions.
++	    _Iter __pivot = ranges::prev(__cut);
++	    ranges::iter_swap(__first, __pivot);
+ 	    __detail::__introsort_loop(__cut, __last, __depth_limit, __comp);
+-	    __last = __cut;
++	    __last = __pivot;
+ 	  }
+       }
+   } // namespace __detail
+diff --git a/libstdc++-v3/include/bits/stl_algo.h b/libstdc++-v3/include/bits/stl_algo.h
+index f7c4053ea..b39b02196 100644
+--- a/libstdc++-v3/include/bits/stl_algo.h
++++ b/libstdc++-v3/include/bits/stl_algo.h
+@@ -1946,8 +1946,13 @@ _GLIBCXX_END_INLINE_ABI_NAMESPACE(_V2)
+ 	  --__depth_limit;
+ 	  _RandomAccessIterator __cut =
+ 	    std::__unguarded_partition_pivot(__first, __last, __comp);
++	  // Place the pivot in its final position at __cut - 1.  Exclude it
++	  // from both partitions.
++	  _RandomAccessIterator __pivot = __cut;
++	  --__pivot;
++	  std::iter_swap(__first, __pivot);
+ 	  std::__introsort_loop(__cut, __last, __depth_limit, __comp);
+-	  __last = __cut;
++	  __last = __pivot;
+ 	}
+     }
+ 

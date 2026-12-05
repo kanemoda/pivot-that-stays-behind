@@ -1,0 +1,6 @@
+kernel weights not divisible by (c-1)!(m-c-1)!: 0
+n= 8: 8 cells, enumeration total 40320, recursion total 40320 (n! = 40320), max depth 1..3, sum 13..24: IDENTICAL
+n= 9: 12 cells, enumeration total 362880, recursion total 362880 (n! = 362880), max depth 1..3, sum 15..28: IDENTICAL
+n=10: 18 cells, enumeration total 3628800, recursion total 3628800 (n! = 3628800), max depth 1..4, sum 20..36: IDENTICAL
+n=11: 27 cells, enumeration total 39916800, recursion total 39916800 (n! = 39916800), max depth 1..5, sum 22..45: IDENTICAL
+n=12: 37 cells, enumeration total 479001600, recursion total 479001600 (n! = 479001600), max depth 1..5, sum 24..51: IDENTICAL

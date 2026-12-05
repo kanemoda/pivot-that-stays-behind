@@ -1,0 +1,8 @@
+d1_equal_keys_check (exhaustive, no seed)
+ m     arrays | one step: branch / min c / bad inv / oob     | sort, threshold 3: steps / branch / bad | std::__sp_new::__sort: unsorted
+ 4        256 |          0      2          0          0          |        256          0          0        | 0 (oob in the steps of (2b): 0)
+ 5       3125 |          0      2          0          0          |       3125          0          0        | 0 (oob in the steps of (2b): 0)
+ 6      46656 |          0      2          0          0          |      62604          0          0        | 0 (oob in the steps of (2b): 0)
+ 7     823543 |          0      2          0          0          |    1408098          0          0        | 0 (oob in the steps of (2b): 0)
+ 8   16777216 |          0      2          0          0          |   34477604          0          0        | 0 (oob in the steps of (2b): 0)
+TOTAL arrays 17650796, branch condition held 0 times, failures 0

@@ -1,0 +1,10 @@
+#time n=10000 model=1 trials=20000 threads=12 seconds=0.04
+#time n=100000 model=1 trials=20000 threads=12 seconds=0.38
+#time n=1000000 model=1 trials=3000 threads=12 seconds=0.57
+#time n=10000000 model=1 trials=600 threads=12 seconds=1.12
+#time n=100000000 model=1 trials=120 threads=12 seconds=2.29
+#time n=10000 model=0 trials=20000 threads=12 seconds=0.03
+#time n=100000 model=0 trials=20000 threads=12 seconds=0.31
+#time n=1000000 model=0 trials=3000 threads=12 seconds=0.47
+#time n=10000000 model=0 trials=600 threads=12 seconds=0.94
+#time n=100000000 model=0 trials=120 threads=12 seconds=2.05

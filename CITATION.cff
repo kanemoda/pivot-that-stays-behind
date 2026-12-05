@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its data, please cite it as below."
+type: software
+title: "The pivot that stays behind: an average-case analysis of libstdc++'s std::sort"
+version: "1.0"
+doi: 10.5281/zenodo.24848057
+url: "https://doi.org/10.5281/zenodo.24848057"
+repository-code: "https://github.com/kanemoda/pivot-that-stays-behind"
+authors:
+  - family-names: "Bağlar"
+    given-names: "Efe Deniz"
+    orcid: "https://orcid.org/0009-0004-4442-9770"
+# The paper and the data: CC-BY-4.0; the code: MIT; patch/introsort-pivot.diff and code/sim/equal_keys.cpp:
+# GPL-3.0-or-later WITH GCC-exception-3.1 (LICENSE.md).
+license:
+  - CC-BY-4.0
+  - MIT
+  - GPL-3.0-or-later
+keywords:
+  - quicksort
+  - introsort
+  - std::sort
+  - libstdc++
+  - average-case analysis
+  - branching processes
+  - median-of-three
+abstract: >-
+  libstdc++'s std::sort leaves the pivot of each partition step at the front of
+  the left subarray instead of moving it to its final place. We show that on a
+  random permutation the partition tree is still a multitype branching Markov
+  chain, the type of a subarray being the index of its maximum, and that along
+  right children the median of three becomes the larger of two random keys.
+  Hence the height of the partition tree without the depth limit is
+  (3.3691...+o(1)) ln n in probability, against 3.1926 ln n for textbook median
+  of three. With either constant the depth limit 2 floor(log2 n) is reached with
+  probability tending to one; at practical sizes the heapsort fallback is rare
+  (0.8% of random inputs at n = 10^6) and changes the expected cost by o(n)
+  only. The expected number of comparisons is (30/17) n ln n + O(n), against
+  (12/7) n ln n + O(n) with the pivot in its final place. We compare libc++ and
+  the MSVC STL, report experiments, and measure a patch implementing the fix
+  proposed in 2013.

@@ -1,0 +1,50 @@
+# timing run base_seed=202612046 budget=2700s T=1000000.0s estimated_total=905s calibration=4.8s
+# R int32 random 10000 t_c=0.0012s R=201 est=0.3s
+# R int32 ascending 10000 t_c=0.0002s R=201 est=0.0s
+# R int32 descending 10000 t_c=0.0002s R=201 est=0.0s
+# R int32 random 100000 t_c=0.0147s R=201 est=3.0s
+# R int32 ascending 100000 t_c=0.0024s R=201 est=0.5s
+# R int32 descending 100000 t_c=0.0020s R=201 est=0.4s
+# R int32 random 1000000 t_c=0.1661s R=201 est=33.9s
+# R int32 ascending 1000000 t_c=0.0273s R=201 est=5.6s
+# R int32 descending 1000000 t_c=0.0236s R=201 est=4.8s
+# R uint64 random 10000 t_c=0.0012s R=201 est=0.2s
+# R uint64 ascending 10000 t_c=0.0002s R=201 est=0.0s
+# R uint64 descending 10000 t_c=0.0002s R=201 est=0.0s
+# R uint64 random 100000 t_c=0.0145s R=201 est=2.9s
+# R uint64 ascending 100000 t_c=0.0022s R=201 est=0.4s
+# R uint64 descending 100000 t_c=0.0018s R=201 est=0.4s
+# R uint64 random 1000000 t_c=0.1735s R=201 est=35.4s
+# R uint64 ascending 1000000 t_c=0.0304s R=201 est=6.2s
+# R uint64 descending 1000000 t_c=0.0241s R=201 est=4.9s
+# R string random 100000 t_c=0.0782s R=201 est=16.0s
+# R string ascending 100000 t_c=0.0572s R=201 est=11.7s
+# R string descending 100000 t_c=0.0574s R=201 est=11.7s
+# R string random 1000000 t_c=1.6597s R=201 est=338.6s
+# R string ascending 1000000 t_c=1.0935s R=201 est=223.1s
+# R string descending 1000000 t_c=1.0061s R=201 est=205.3s
+#time int32 random 10000 R=201 seconds=0.2
+#time int32 ascending 10000 R=201 seconds=0.0
+#time int32 descending 10000 R=201 seconds=0.0
+#time int32 random 100000 R=201 seconds=2.9
+#time int32 ascending 100000 R=201 seconds=0.4
+#time int32 descending 100000 R=201 seconds=0.4
+#time int32 random 1000000 R=201 seconds=34.2
+#time int32 ascending 1000000 R=201 seconds=5.1
+#time int32 descending 1000000 R=201 seconds=4.6
+#time uint64 random 10000 R=201 seconds=0.2
+#time uint64 ascending 10000 R=201 seconds=0.0
+#time uint64 descending 10000 R=201 seconds=0.0
+#time uint64 random 100000 R=201 seconds=2.9
+#time uint64 ascending 100000 R=201 seconds=0.4
+#time uint64 descending 100000 R=201 seconds=0.4
+#time uint64 random 1000000 R=201 seconds=34.8
+#time uint64 ascending 1000000 R=201 seconds=5.1
+#time uint64 descending 1000000 R=201 seconds=4.1
+#time string random 100000 R=201 seconds=14.8
+#time string ascending 100000 R=201 seconds=7.7
+#time string descending 100000 R=201 seconds=7.1
+#time string random 1000000 R=201 seconds=324.6
+#time string ascending 1000000 R=201 seconds=124.5
+#time string descending 1000000 R=201 seconds=116.0
+run done, unsorted outputs: 0, total 695s

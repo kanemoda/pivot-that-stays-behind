@@ -1,0 +1,4 @@
+kernel (data/v2/reruns/kernel.csv): m = 4..12, cases (m, p): 81, partition calls: 1045912608
+timing (data/v2/timing_output.md): configurations: 24, timed repetitions per configuration: 201 to 201
+timing verdicts, patched vs original: faster 21, slower 3, indistinguishable 0
+bimodal (data/v2/timing.csv; int32, descending, 10^6, patched): 201 repetitions; below 6.5 ms: 131, median 6.2 ms; at least 11.9 ms: 44, median 12.1 ms

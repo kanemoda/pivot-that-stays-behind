@@ -1,0 +1,2307 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\Urlmuskip=0mu plus 1mu
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\none}{\varnothing}
+\newcommand{\Sm}{\mathsf{S}}
+\newcommand{\La}{\mathsf{L}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{The partition step of libstdc++'s \code{std::sort} on random input:\\
+exact one-step structure and the partition tree}
+\author{}
+\date{Technical note, 3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We describe exactly what one partition step of the introsort in libstdc++ does
+to a uniformly random array, and to a uniformly random array whose maximum is
+planted at a known index. The two subarrays are again of this form and are
+independent. Hence the partition tree of \code{std::sort} on a random
+permutation is a multitype branching Markov chain; the type of a subarray is
+the index of its maximum. One type is absorbing along right children: when the
+maximum sits at the last index, the ``median of three'' is the larger of two
+random keys, and this persists.
+
+Sections 1--5 are proved in full. Section 6 defines the three-type model used
+in the experiments and records its constants. Section 7 proves that the
+probability, jointly over the steps of a right child and of its parent, that
+the child has size at least $K$, does not have its maximum at its last index
+and deviates from this model is at most $2\varepsilon_K\to0$. Section 8
+deduces that the height of the partition
+tree is $(\gamma+o(1))\ln n$ with $\gamma=3.3691\ldots$, that is
+$2.3353\log_2n$, so that the depth limit $2\log_2n$ of introsort is reached
+with probability tending to one. The lower bound uses a theorem of Biggins on
+multitype age-dependent branching processes. Section 9 proves that the expected number
+of comparisons is $\tfrac{30}{17}n\ln n+O(n)$, against
+$\tfrac{12}{7}n\ln n+O(n)$ when the pivot is put in its final place, and
+that the depth limit with its heapsort fallback changes either expectation
+by $o(n)$ only; it explains the measured ratio $1.048$ at $n=10^6$ by the
+linear terms.
+Section 10 states what is still not proved, and Section 11 lists the
+numerical checks.
+\end{abstract}
+
+\section*{Related work}
+
+\paragraph{What was known.} That libstdc++ does not put the pivot in its final
+place has been noticed before, and the fix was proposed twice in 2013; this
+note claims no priority for it. In order of time:
+Tourbin opened GCC Bugzilla PR~57916 on 17 July 2013 \cite{PR57916}; it is
+still UNCONFIRMED. His patch puts the pivot in its final place and excludes
+it from both recursive calls; keys equal to the pivot are not excluded. He
+reported a speed-up of 2--3\%: $9.48$\,s against $9.29$\,s for sorting
+$64\cdot2^{20}$ random \code{int}s, and $8.4\%$ fewer instruction reads. The
+patch was never applied. In PR~58437, comment~14 (19 September 2013), Glisse
+proposed the same final swap \cite{PR58437}. Jefferson (comment~16) deferred
+it, and Glisse (comment~25) noted that his naive version makes
+reverse-sorted arrays a bad case. What was committed instead
+(r203035--7, 30 September 2013) changed only the sample positions: release
+4.8.2 takes the median of $A[1]$, $A[M]$, $A[m-2]$ instead of $A[0]$,
+$A[M]$, $A[m-1]$, and the positions $1$, $M$, $m-1$ of GCC~13.3
+(Section~\ref{sec:step}) are those of releases 4.8.3 and 4.9.0 and later.
+Edelkamp and Weiss remark in BlockQuicksort \cite{EW16}
+that this is ``not applied in \code{std::sort}'': \code{std::sort} does not
+move the pivot to its final place. In QuickMergesort \cite{EW18}, Edelkamp and Weiss
+measure that \code{std::sort} makes more than $1.18\,n\log n$ comparisons
+and attribute this to ``higher lower-order terms''. Edelkamp, Weiss and Wild remark in
+QuickXsort \cite{EWW} that including the pivot in the recursive calls raises
+the variance and the mean of the number of comparisons; the effect on the
+mean is not shown there.
+
+\paragraph{Randomness.} Hennequin \cite[Section~2.1]{Hen} states that a
+partitioning method in which every key comparison involves the pivot (his
+hypothesis H2$'$) preserves randomness (H2). Wild's thesis
+\cite[Section~4.5]{Wil16} calls the non-randomness caused by sampling
+``negligible''. In the libstdc++ step the scans satisfy H2$'$; the step that
+breaks randomness is the selection-and-swap step
+(Remark~\ref{rem:prior}). For this implementation the non-randomness is not
+negligible: it changes the leading constants of the height and of the cost.
+
+\paragraph{Height.} The depth limit $2\lfloor\log_2n\rfloor$ is Musser's
+\cite{Mus}. It is usually described as leaving ample room on ordinary
+input, whereas Corollary~\ref{cor:fallback} shows that with median of three,
+as in \code{std::sort}, it is reached with probability tending to one. For textbook median of three the height constant is Devroye's
+$c(1)$ \cite{Dev93}, whose value is $3.192583$; \cite{Dev93} prints
+$3.192570$ (see after Corollary~\ref{cor:fallback}). Since $c(1)$ exceeds
+$2/\ln2$, it follows from
+\cite{Dev93} and \cite{Mus} that for textbook median of three, too, the
+heapsort fallback occurs with probability tending to one. For the $\ln\ln n$ term of the height of binary
+search trees see Reed \cite{Ree03}.
+
+\paragraph{Cost.} For the variant with the pivot in its final place the cost
+is that of classical median-of-three quicksort. Sedgewick \cite{Sed77} gives
+the closed form with a cutoff, and Section~\ref{sec:cost} compares the linear
+term with it. See also GCC Bugzilla PR~82739 \cite{PR82739}, GCC Bugzilla PR~84688 (a pdqsort
+proposal, 2018) \cite{PR84688} and Lammich \cite{Lam20}.
+
+\paragraph{What this note adds.} As far as we found, the following is new.
+\begin{itemize}
+\item \emph{The mechanism.} The pivot stays at index $0$ of the left child,
+and the key displaced from there lands on a sample position. A right child
+of a left child has its maximum at its last index with probability $1/2$,
+and then every further right child does too, so the ``median of three''
+becomes the larger of two random keys (Theorems~\ref{thm:step}
+and~\ref{thm:tree}, Corollary~\ref{cor:rules}).
+\item \emph{The height.} The constant $3.3691$, that is $2.3353\log_2n$
+(Corollary~\ref{cor:height}), and with it the heapsort fallback for
+libstdc++ (Corollary~\ref{cor:fallback}).
+\item \emph{The cost.} The constant $\tfrac{30}{17}$ and the ratio
+$\tfrac{35}{34}$ (Corollary~\ref{cor:cmp}), with or without the depth limit
+(Proposition~\ref{prop:depth}). The leading constant of
+\code{std::sort} is $\tfrac{30}{17}\ln2=1.223$ per $n\log_2n$, against
+$\tfrac{12}{7}\ln2=1.188$ for textbook median of three. So the excess
+measured in \cite{EW18} is not a lower-order effect; the linear term is in
+fact negative (Section~\ref{sec:cost}).
+\end{itemize}
+Other quicksorts put the pivot in its final place and exclude it from both
+recursive calls: pattern-defeating quicksort (pdqsort) \cite{Pet21}, and the
+current libc++ (\code{sort.h}, lines 805 and 822--825 \cite{LLVM}), MSVC STL
+(\code{algorithm}: the partition returns the range of the keys equal to the
+pivot, line 9044, and the recursive calls of lines 9099 and 9102 skip it
+\cite{MSSTL}) and Rust's \code{sort\_unstable} (\code{quicksort.rs}, lines
+67--77 and 132--133 \cite{Rust}); the line numbers are those
+of the files as retrieved. Section~\ref{sec:height} ends with a
+comparison of the three C++ libraries. For pivots that are medians of
+$2k+1$ samples, and the optimal sample size, see Mart\'inez and Roura
+\cite{MR01}. On comparisons versus running time see Kaligosi and Sanders
+\cite{KS06}, who study how branch mispredictions affect quicksort. IPS$^4$o
+\cite{AWFS17} is an in-place parallel samplesort and lies outside the scope
+of this note.
+
+\section{The step}\label{sec:step}
+
+Throughout, $A[0..m-1]$ is an array of $m\ge 4$ pairwise distinct keys and
+$M=\lfloor m/2\rfloor$. The \emph{sample positions} are $1$, $M$ and $m-1$;
+they are distinct because $m\ge 4$. Indices of arrays start at $0$. The
+\emph{rank} of a key in a set of distinct keys is one plus the number of
+smaller keys in the set, so ranks start at $1$. The step is applied only to
+arrays with $m\ge4$; arrays of size $1$, $2$ or $3$ occur below as children
+and leaves, and Definition~\ref{def:uniform} applies to them as well.
+
+The following is \code{std::\_\_unguarded\_partition\_pivot} of GCC~13.3
+(\code{bits/stl\_algo.h}), written for the range $[0,m)$. It is the partition
+step of both \code{std::sort} and \code{std::nth\_element}.
+
+\begin{description}
+\item[S1.] Let $q\in\{1,M,m-1\}$ be the position of the median of
+$A[1]$, $A[M]$, $A[m-1]$. Swap $A[0]$ and $A[q]$. Let $v=A[0]$ be the
+\emph{pivot}.
+\item[S2.] Set $i\gets 1$, $j\gets m$ and repeat:
+\begin{enumerate}
+\item while $A[i]<v$: $i\gets i+1$;
+\item $j\gets j-1$; while $v<A[j]$: $j\gets j-1$;
+\item if $i\ge j$, stop and return $c=i$;
+\item swap $A[i]$ and $A[j]$; $i\gets i+1$.
+\end{enumerate}
+\end{description}
+
+The \emph{left child} is $A[0..c-1]$ and the \emph{right child} is
+$A[c..m-1]$. We write $s=m-c$ for the size of the right child. The caller
+continues with both children as they are. In particular the pivot is
+\emph{not} moved to index $c-1$: it stays at index $0$ of the left child, and
+the key that was at index $0$ before the step now sits at the sample position
+$q$.
+
+\begin{lemma}[correctness]\label{lem:correct}
+The step terminates. On return, $A[x]<v$ for $1\le x<c$ and $A[x]>v$ for
+$c\le x<m$. Hence $c$ is the rank of $v$ among the $m$ keys, and
+$2\le c\le m-1$.
+\end{lemma}
+
+\begin{proof}
+After S1 the two sample positions other than $q$ hold one key smaller and one
+key larger than $v$. Consider, at the start of each round of S2, the
+invariant: (I0) $A[0]=v$ and $1\le i\le j\le m$; (I1) $A[x]<v$ for
+$1\le x<i$; (I2) $A[x]>v$ for $j\le x<m$; (I3) some position $x$ with
+$i\le x\le m-1$ holds a key larger than $v$. It holds initially, (I3) by the
+larger sample. By (I3) the scan in line~1 stops at some $i\le m-1$; it stops
+at a key that is not smaller than $v$, at a position $i\ge1$, and the only
+copy of $v$ is at position $0$, so $A[i]>v$; (I1) still holds. The scan in
+line~2 stops at the latest at position $0$, where $A[0]=v$; when it stops,
+$A[j]\le v$ and $A[x]>v$ for $j<x<m$. If $i\ge j$ then $i\ne j$ because
+$A[i]>v\ge A[j]$, so $j<i$ and all positions $\ge i$ hold larger keys;
+together with (I1) this is the claim with $c=i$. Otherwise $j>i\ge1$, so
+$j\ne0$ and $A[j]\ne v$, hence $A[j]<v$ strictly. Line~4 swaps two positions
+in $[1,m-1]$, so $A[0]=v$ is kept; afterwards $A[i]<v$ and $A[j]>v$, and with
+$i\gets i+1\le j$ the invariant (I0)--(I3) holds again, with the key now at
+$j$ as the witness for (I3). Since $j$ decreases in every round, the step
+terminates. Since $A[0]=v$, there are exactly $c-1$ keys smaller than $v$,
+so $c$ is the rank of $v$; the two other samples give $2\le c\le m-1$.
+\end{proof}
+
+\section{Uniform and planted arrays}
+
+The \emph{order pattern} of an array of distinct keys is the permutation
+obtained by replacing every key by its rank, a bijection from the positions
+$\{0,\dots,m-1\}$ to the ranks $\{1,\dots,m\}$. The step only compares keys, so
+the positions it swaps and the value $c$ depend only on the order pattern.
+
+\begin{definition}\label{def:uniform}
+A random array of size $m$ is \emph{$\none$-uniform} if its order pattern is
+uniform over all $m!$ permutations. For $0\le p\le m-1$ it is
+\emph{$p$-uniform} if its maximum is at index $p$ and its order pattern is
+uniform over the $(m-1)!$ permutations with that property.
+\end{definition}
+
+For the output of a step we write $p'$ for the index of the maximum of the
+right child, counted inside the right child, so $0\le p'\le s-1$.
+
+\section{One step}
+
+\begin{definition}[pattern]
+Let $A$ be the input of a step, \emph{before any swap}. Let $q$ be the
+position of the median of the three samples and $v=A[q]$. For every position
+$x\ne q$ put $\ell(x)=\Sm$ if $A[x]<v$ and $\ell(x)=\La$ if $A[x]>v$. The
+\emph{pattern} of $A$ is $D(A)=(q,\ell)$. A pair $(q,\ell)$ is a
+\emph{valid} pattern if $\ell$ takes both values on the two sample positions
+other than $q$. We put $c(D)=1+|\ell^{-1}(\Sm)|$.
+\end{definition}
+
+\begin{lemma}[the pattern determines the moves]\label{lem:moves}
+Two inputs with the same pattern $D$ undergo the same sequence of swaps of
+positions and return the same value $c=c(D)$. Consequently there is a
+permutation $\sigma_D$ of $\{0,\dots,m-1\}$ such that the key at position $x$
+of the input is at position $\sigma_D(x)$ of the output, with
+$\sigma_D(q)=0$, $\sigma_D(\ell^{-1}(\Sm))=\{1,\dots,c-1\}$ and
+$\sigma_D(\ell^{-1}(\La))=\{c,\dots,m-1\}$.
+\end{lemma}
+
+\begin{proof}
+S1 swaps positions $0$ and $q$. Afterwards the key at a position $x\ge 1$ is
+smaller or larger than $v$ according to a labelling that $D$ determines:
+$\ell(x)$ for $x\ne q$, and $\ell(0)$ for $x=q$. Every comparison in S2 is
+between $v$ and the key currently at some position, so its outcome is the
+current label of that position (or ``false'' at position $0$). By induction on
+the number of operations performed, the current labelling, the values of $i$
+and $j$, and therefore the next operation are functions of $D$. The value of
+$c$ follows from Lemma~\ref{lem:correct}, and so do the images of
+$\ell^{-1}(\Sm)$ and $\ell^{-1}(\La)$.
+\end{proof}
+
+\begin{lemma}[fibres]\label{lem:fibre}
+Fix the set of keys and a valid pattern $D=(q,\ell)$ with $c=c(D)$. An array
+has pattern $D$ if and only if $A[q]$ is the key of rank $c$, the positions in
+$\ell^{-1}(\Sm)$ hold the keys of rank $<c$, and the positions in
+$\ell^{-1}(\La)$ hold the keys of rank $>c$. All $(c-1)!\,(m-c)!$ such
+arrangements occur.
+\end{lemma}
+
+\begin{proof}
+Necessity is the definition of the pattern. Conversely, let $A$ satisfy the
+three conditions. Since $D$ is valid, the two sample positions other than $q$
+hold one key below and one key above $A[q]$, so $A[q]$ is the median of the
+samples; then the labelling of $A$ is $\ell$.
+\end{proof}
+
+If $A$ is $p$-uniform, its maximum is larger than the median of the samples,
+so $p\ne q$ and $\ell(p)=\La$. By Lemma~\ref{lem:moves} the maximum ends at
+position $\sigma_{D(A)}(p)$ of the output, so
+$p'=\sigma_{D(A)}(p)-c(D(A))$ is a function of $D(A)$. For a
+$\none$-uniform input $p'$ is not a function of $D(A)$; there only
+$c=c(D(A))$ is.
+
+\begin{theorem}[one step]\label{thm:step}
+Let $m\ge 4$ and apply the step to a random array $A$.
+\begin{enumerate}
+\item[\textup{(i)}] If $A$ is $\none$-uniform then, conditionally on $c$, the
+left child is $0$-uniform, the right child is $\none$-uniform, and the order
+patterns of the two children are independent.
+\item[\textup{(ii)}] If $A$ is $p$-uniform for some $0\le p\le m-1$ then,
+conditionally on $(c,p')$, the left child is $0$-uniform, the right child is
+$p'$-uniform, and the order patterns of the two children are independent.
+\end{enumerate}
+In both cases the same holds conditionally on the whole pattern $D(A)$; that
+is, given $c$ (respectively $(c,p')$) the order patterns of the children are
+independent of $D(A)$.
+\end{theorem}
+
+\begin{proof}
+The step, $D(A)$, $c$, $p'$ and the order patterns of the children depend
+only on the order pattern of $A$, and an increasing relabelling of the keys
+changes no order pattern. So we may replace $A$ by its order pattern, an
+arrangement of the fixed key set $\{1,\dots,m\}$; then
+Lemma~\ref{lem:fibre} applies.
+
+(i) Condition on $D(A)=D$. By Lemma~\ref{lem:fibre}, $A$ is uniform over the
+fibre of $D$: the smaller keys are arranged on $\ell^{-1}(\Sm)$ by a uniform
+bijection, the larger keys on $\ell^{-1}(\La)$ by a uniform bijection, and the
+two bijections are independent. By Lemma~\ref{lem:moves} the output is the
+image of $A$ under the fixed permutation $\sigma_D$ of positions. So the left
+child is $v$ at index $0$ followed by the smaller keys in uniform order, the
+right child is the larger keys in uniform order, and the two orders are
+independent. This conditional law depends on $D$ only through $c$, which
+gives the statement for $c$ and the independence from $D$.
+
+(ii) The maximum is larger than $v$, so $p\ne q$ and $\ell(p)=\La$. Given
+$D(A)=D$, the array is uniform over those arrays of the fibre that have the
+maximum at $p$: the smaller keys are arranged uniformly on $\ell^{-1}(\Sm)$,
+the larger keys other than the maximum uniformly on
+$\ell^{-1}(\La)\setminus\{p\}$, independently. The maximum ends at position
+$\sigma_D(p)=c+p'$, so $p'$ is a function of $D$. The right child therefore
+has its maximum at $p'$ and its other keys in uniform order; the left child
+is as in (i). The conditional law depends on $D$ only through $(c,p')$.
+\end{proof}
+
+\begin{remark}\label{rem:none}
+For a $\none$-uniform input one may also reveal $p'$: given $c$, the index
+$p'$ is uniform on $\{0,\dots,s-1\}$, and given $(c,p')$ the right child is
+$p'$-uniform. This is the same statement as (i). Conditioning on $c$ alone is
+what keeps the right child $\none$-uniform.
+\end{remark}
+
+\begin{remark}[prior work]\label{rem:prior}
+The proof is the classical argument for randomness preservation. Hennequin's
+criterion \cite[Section~2.1]{Hen}, also quoted in \cite[Property~2.2]{WNN},
+states that a partitioning method preserves randomness (H2) if every key
+comparison involves the pivot (his hypothesis H2$'$). The scans of S2 satisfy
+H2$'$: every comparison in S2 involves $v$. The step that breaks randomness
+is the selection-and-swap step S1. Its sample comparisons are the only
+comparisons that do not involve the pivot, and their outcome is recorded in
+$q$. What is unusual is the bookkeeping, not the scanning. The
+pivot stays inside the left child, and the key displaced from index $0$ lands
+on a sample position. Theorem~\ref{thm:step} says that the resulting
+non-uniformity is confined to one key, the maximum, whose index can be
+carried along. A tracked non-uniformity of another kind occurs in the
+analysis of pivot sampling in \cite{NWM}; there it affects only the sorting
+of the next sample, never the partitioning itself. Here it reaches the choice
+of the pivot.
+\end{remark}
+
+\section{The split and the planted maximum}
+
+\begin{proposition}[law of the split]\label{prop:split}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] If $A$ is $\none$-uniform,
+$\displaystyle \Prob(c=r)=\frac{(r-1)(m-r)}{\binom{m}{3}}$ for $2\le r\le m-1$.
+\item[\textup{(b)}] If $A$ is $p$-uniform and $p$ is not a sample position
+(this includes $p=0$),
+$\displaystyle \Prob(c=r)=\frac{(r-1)(m-1-r)}{\binom{m-1}{3}}$
+for $2\le r\le m-2$, and $\Prob(c=m-1)=0$.
+\item[\textup{(c)}] If $A$ is $p$-uniform and $p$ is a sample position,
+$\displaystyle \Prob(c=r)=\frac{r-1}{\binom{m-1}{2}}$ for $2\le r\le m-1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:correct}, $c$ is the rank of the pivot. In (a) the three
+samples are a uniform $3$-subset of the $m$ keys and the pivot is its median.
+In (b) the maximum is not sampled, so the samples are a uniform $3$-subset of
+the other $m-1$ keys; the rank of a key among those equals its rank among all
+$m$, so the pivot has rank at most $m-2$. In (c) the maximum is one of the samples, so the pivot is the larger of
+the other two, which are a uniform $2$-subset of the other $m-1$ keys.
+\end{proof}
+
+So with the maximum on a sample position the ``median of three'' is a
+maximum of two. As $m\to\infty$, $c/m$ converges to the Beta$(2,2)$ law (mean
+$1/2$) in cases (a) and (b), and to the law with density $2x$ on $[0,1]$
+(mean $2/3$) in case (c).
+
+\begin{lemma}[motion of the maximum]\label{lem:motion}
+Suppose the maximum is at position $x$ after \textup{S1}; then $x\ge 1$.
+\begin{enumerate}
+\item[\textup{(a)}] In \textup{S2} the maximum moves at most once. It moves if
+and only if $x<c$, and then it goes to the position that $j$ has at that
+moment. If $x\ge c$ then $p'=x-c$.
+\item[\textup{(b)}] The maximum ends at position $m-1$, that is $p'=s-1$, if
+and only if either $x=m-1$, or all of the following hold after \textup{S1}:
+$x\le m-2$, the keys at positions $1,\dots,x-1$ are smaller than $v$, and the
+key at position $m-1$ is smaller than $v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+After S1, $A[0]=v$ is the median of three distinct keys and hence smaller
+than the maximum, so $x\ge1$. The scan of line~2 never stops at the maximum,
+and the scan of line~1 stops at it whenever it reaches it. The pointer $i$
+visits exactly the positions $1,\dots,c$. So the maximum can be moved only by
+a swap in line~4 with $i$ at its position.
+
+(a) If $x>c$ the maximum is never visited by $i$, so it is not moved. If
+$x=c$, the pointer $i$ reaches $x$ only in the last round, which returns
+without a swap; earlier rounds may swap other keys, but not the maximum. If
+$x<c$ the pointer $i$ stopped at $x$ in a round that did not return, so the
+maximum was swapped to position $j>x$. It is not moved again: in every later
+round line~2 first decreases $j$ below this position, and a swap needs $i<j$,
+so no later swap writes to a position $\ge$ this one (the pointer $i$ may
+still read it).
+
+(b) If $x=m-1$, line~2 passes the maximum in the first round and $j$ never
+increases, so every swap has $i<j\le m-2$ and position $m-1$ is never
+swapped. Let $x\le m-2$. By (a) the maximum can reach $m-1$ only through a
+swap in which $j=m-1$. This can only be the first swap, and it requires the
+key at $m-1$ to be smaller than $v$. The first swap takes place at the first
+position $i\ge 1$ that holds a key larger than $v$. So the maximum reaches
+$m-1$ exactly when it is that first larger key and the key at $m-1$ is
+smaller than $v$; the swap then does take place because $x<m-1$.
+\end{proof}
+
+\begin{proposition}[transition to the last index]\label{prop:end}
+Let $A$ be $p$-uniform and $h_m(p)=\Prob(p'=s-1)$. Then
+\[
+h_m(p)=
+\begin{cases}
+1/2 & p=0,\\[2pt]
+5/6 & p=1,\\[2pt]
+\dfrac{2}{(p+1)(p+2)} & 2\le p<M,\\[8pt]
+\dfrac{2}{M+1} & p=M,\\[8pt]
+0 & M<p\le m-2,\\[2pt]
+1 & p=m-1.
+\end{cases}
+\]
+For $p=0$ the event $\{p'=s-1\}$ is independent of $c$.
+\end{proposition}
+
+\begin{proof}
+The keys other than the maximum are in uniformly random relative order on the
+positions other than $p$. We use Lemma~\ref{lem:motion}(b) and write
+$a_x=A[x]$ for the input. Since $m\ge4$, $M\le m-2$; so the precondition
+$x\le m-2$ of Lemma~\ref{lem:motion}(b) holds whenever $x\le M$, which is the
+case below unless $x=m-1$.
+
+\emph{$p=m-1$.} The key at $m-1$ is the maximum, so it is not the median of
+the samples; hence $q\in\{1,M\}$, S1 does not move it, and $x=m-1$.
+
+\emph{$p=0$.} After S1 the maximum is at $x=q$. If $q=m-1$ it stays. If $q=1$
+the condition on positions $1,\dots,x-1$ is empty, and the key at $m-1$ is a
+sample; the event holds iff it is the smaller sample. If $q=M$, position $1$
+must hold the smaller sample, so $m-1$ holds the larger one and the event
+fails. Of the six assignments of the three sample keys to the three sample
+positions, three are favourable. The assignment is uniform and independent of
+the set of sample keys, hence of $v$ and of $c$.
+
+\emph{$p=1$.} Here $q\in\{M,m-1\}$ and $x=1$. If $q=M$ the key at $m-1$ is the
+smaller sample and the event holds. If $q=m-1$ position $m-1$ receives $a_0$,
+and the event holds iff $a_0<a_{m-1}$. So the event is
+$\{a_M>a_{m-1}\}\cup\{a_{m-1}=\max(a_0,a_M,a_{m-1})\}$. The two events are
+disjoint, since the second requires $a_{m-1}>a_M$. The positions $0$, $M$,
+$m-1$ are distinct and differ from $p=1$, so their keys are in uniformly
+random order, and the probability is $1/2+1/3$.
+
+\emph{$2\le p<M$.} The maximum stays at $x=p$ in S1. Let
+$P=\{0,1,\dots,p-1\}\cup\{M,m-1\}$, a set of $p+2$ positions. If $q=M$,
+positions $1$ and $m-1$ hold one smaller and one larger key and the event
+fails. If $q=1$, position $1$ receives $a_0$; the event requires
+$a_0,a_2,\dots,a_{p-1},a_{m-1}<a_1$, and $q=1$ then forces $a_M>a_1$. So
+$a_M$ is the largest and $a_1$ the second largest key on $P$. If $q=m-1$, by
+the same argument $a_M$ is the largest and $a_{m-1}$ the second largest key
+on $P$. Conversely, if $a_M$ is the largest and $a_1$ the second largest key
+on $P$, then $a_{m-1}<a_1<a_M$ because $m-1\in P$, so $q=1$, and after S1
+the keys at positions $1,\dots,p-1$ and $m-1$ are $a_0,a_2,\dots,a_{p-1}$
+and $a_{m-1}$, all smaller than $v=a_1$; so the event holds. The same
+argument applies to $a_{m-1}$ in place of $a_1$, with $q=m-1$. The two cases
+are disjoint, and each has probability $1/((p+2)(p+1))$.
+
+\emph{$p=M$.} Here $q\in\{1,m-1\}$ and $x=M$. Let
+$P=\{0,1,\dots,M-1\}\cup\{m-1\}$, a set of $M+1$ positions. If $q=1$ the
+event holds iff $a_1$ is the largest key on $P$; if $q=m-1$, iff $a_{m-1}$ is
+the largest key on $P$. Conversely, if $a_1$ is the largest key on $P$, then
+$a_1>a_{m-1}$ because $m-1\in P$, and $a_M$ is the maximum, so $a_1$ is the
+median of the samples and $q=1$; so
+$\{a_1\text{ largest on }P\}\subseteq\{q=1\}$, and likewise
+$\{a_{m-1}\text{ largest on }P\}\subseteq\{q=m-1\}$. Hence the event is the
+disjoint union of these two events, and each has probability $1/(M+1)$.
+
+\emph{$M<p\le m-2$.} Here $p\notin\{0,1,M,m-1\}$, so S1 does not move the
+maximum and $x=p$. The positions $1,\dots,x-1$ contain both $1$ and $M$.
+Whatever $q$ is, the requirement that they and position $m-1$ all hold
+smaller keys after S1 contradicts the fact that the two samples other than
+the pivot are one smaller and one larger.
+\end{proof}
+
+\begin{remark}\label{rem:sum}
+For every $m\ge 4$,
+$\sum_{p=0}^{M}h_m(p)=\tfrac12+\tfrac56+\tfrac23=2$, because
+$\sum_{p=2}^{M-1}\frac{2}{(p+1)(p+2)}=\frac23-\frac{2}{M+1}$.
+\end{remark}
+
+\begin{remark}
+In general $c$ and $p'$ are dependent. For $p=1$ the proof gives
+$\Prob(p'=s-1\mid c=r)=\frac12+\frac{r-2}{2(m-3)}$: if $q=m-1$, the key $a_0$
+is uniform among the $m-3$ keys that are neither the maximum nor a sample,
+and $r-2$ of them are smaller than $v$.
+\end{remark}
+
+\section{The partition tree}
+
+Fix a threshold $\tau\ge 3$. The \emph{partition tree} of an array is defined
+recursively. The root is the whole array, at depth $0$. A node of size
+$m>\tau$ is internal: the step is applied to it and its children are its left
+and right child. A node of size $\le\tau$ is a leaf.
+
+For \code{std::sort}, $\tau=16$. The loop \code{\_\_introsort\_loop} builds
+this tree but hands a subarray to heapsort when it meets an internal node at
+depth $L=2\lfloor\log_2 n\rfloor$, the depth limit of introsort \cite{Mus}. So the heapsort fallback occurs if and
+only if the partition tree has an internal node at depth $L$. For
+\code{std::nth\_element}, $\tau=3$ and only one root-to-leaf path is followed;
+its loop \code{\_\_introselect} has the same depth limit $L$, at which it hands
+the remaining subarray to \code{std::\_\_heap\_select}.
+
+Every node $u$ gets a \emph{label} $(m_u,t_u)$ with
+$t_u\in\{\none,0,1,\dots,m_u-1\}$. The root has label $(n,\none)$. If $u$ is
+internal with $t_u=\none$, its children have labels $(c,0)$ and
+$(m_u-c,\none)$. If $t_u=p$, its children have labels $(c,0)$ and
+$(m_u-c,p')$. We write $t'$ for the type of the right child: $t'=\none$ if
+$t_u=\none$, and $t'=p'$ otherwise.
+
+\begin{theorem}[partition tree]\label{thm:tree}
+Let the input be a uniformly random permutation of $n\ge1$ distinct keys. For
+every $d\ge 0$, conditionally on the patterns of all steps performed at
+depths $<d$, the order patterns of the nodes at depth $d$ are independent,
+and the node $u$ is $t_u$-uniform.
+
+Consequently the labelled partition tree is a branching Markov chain: every
+internal node with label $(m,t)$ produces the labels of its two children
+according to the law of $\bigl((c,0),(m-c,t')\bigr)$ for a $t$-uniform array
+of size $m$, independently of all other nodes of its depth and of the labels
+above it.
+\end{theorem}
+
+\begin{proof}
+Only internal nodes carry a step and hence a pattern. Let $\mathcal G_d$ be
+the $\sigma$-field generated by the patterns $D_u$ of the internal nodes $u$
+at depths $<d$. By Lemmas~\ref{lem:correct} and~\ref{lem:moves} the tree and
+the labels up to depth $d$ are $\mathcal G_d$-measurable: the children of
+$u$ have sizes $c(D_u)$ and $m_u-c(D_u)$; the left child has type $0$
+because, by Lemma~\ref{lem:correct}, the pivot is its largest key and sits
+at its index $0$; and if $t_u\ne\none$, the maximum of $u$ is larger than
+the pivot and ends in the right child at index $\sigma_{D_u}(t_u)-c(D_u)$.
+The claim holds for $d=0$. Assume it for $d$ and condition on
+$\mathcal G_d$. The steps at depth $d$ act on disjoint subarrays whose order
+patterns are independent, and each step depends only on the order pattern
+of its own subarray. Apply Theorem~\ref{thm:step} to each internal node $u$
+of depth $d$. The induction step uses its last sentence, which conditions on
+the whole pattern $D_u$: given $D_u$, the children of $u$ are independent
+and uniform of the types prescribed by the labelling rule. Since the pairs
+(order pattern of $u$, $D_u$) are independent over $u$, conditioning on all
+$D_u$ keeps the children of different nodes independent. This is the claim
+for $d+1$.
+
+For the second part, given $\mathcal G_d$ the patterns $D_u$ of the
+internal nodes at depth $d$ are independent, and the law of $D_u$ depends
+only on the label $(m_u,t_u)$ because $u$ is $t_u$-uniform. The labels of
+the children are functions of $(m_u,t_u,D_u)$, not of $D_u$ alone, since the
+type of the right child depends on $t_u$. So, given $\mathcal G_d$, the
+labels of the children of $u$ have a law that depends only on $(m_u,t_u)$,
+independently over $u$. The labels up to depth $d$ are
+$\mathcal G_d$-measurable, so by the tower property of conditional
+expectation the same holds given only the labels up to depth $d$.
+\end{proof}
+
+All the independence is between order patterns. The keys of different
+subarrays are of course ordered among each other.
+
+\begin{corollary}[exact rules]\label{cor:rules}
+In the partition tree of a uniformly random permutation, let $u$ be an
+internal node, $m=m_u$ and $M=\lfloor m/2\rfloor$. Then:
+\begin{enumerate}
+\item the left child of $u$ has type $0$: its maximum, the pivot of $u$, is
+at its index $0$;
+\item if $u$ has type $\none$, it splits according to
+Proposition~\ref{prop:split}\textup{(a)} and its right child has type $\none$;
+\item if $u$ has type $0$, it splits according to
+Proposition~\ref{prop:split}\textup{(b)}; with probability exactly $1/2$,
+independently of the split, its right child has its maximum at its last index;
+\item if $u$ has type $m-1$, that is, its maximum at its last index, it
+splits according to Proposition~\ref{prop:split}\textup{(c)}, and its right
+child again has its maximum at its last index;
+\item if $u$ has type $1$ or $M$, it also splits according to
+Proposition~\ref{prop:split}\textup{(c)}; if its type $t$ satisfies
+$2\le t\le m-2$ and $t\ne M$, it splits according to
+Proposition~\ref{prop:split}\textup{(b)}.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:tree}, $u$ is $t_u$-uniform given the patterns above
+it. Item~1 holds because the pivot stays at index $0$ and is larger than the
+other keys of the left child (Lemma~\ref{lem:correct}). The split laws in
+items 2--5 are those of Proposition~\ref{prop:split}: (a) for type $\none$,
+(c) when the maximum is on a sample position, that is $t\in\{1,M,m-1\}$, and
+(b) otherwise. The right child of a node of type $\none$ has type $\none$ by
+the labelling rule. The probability $1/2$ in item~3 and its independence of
+$c$ are Proposition~\ref{prop:end} for $p=0$, and item~4 is $h_m(m-1)=1$.
+\end{proof}
+
+Rules 1, 3 and 4 are the mechanism: half of the right children of left
+children enter a state in which every further right child is split by the
+larger of two random keys instead of the median of three.
+
+\section{The three-type model}
+
+The experiments use the following simplification. Types are
+$\mathsf F$ (maximum at the front, $t=0$), $\mathsf E$ (maximum at the end,
+$t=m-1$) and $\mathsf I$ (maximum at an interior position that is treated as
+never sampled).
+\begin{itemize}
+\item $\mathsf F$: split by Proposition~\ref{prop:split}(b); left child
+$\mathsf F$; right child $\mathsf E$ or $\mathsf I$ with probability $1/2$
+each, independently of the split.
+\item $\mathsf E$: split by Proposition~\ref{prop:split}(c); left child
+$\mathsf F$; right child $\mathsf E$.
+\item $\mathsf I$: split by Proposition~\ref{prop:split}(b); left child
+$\mathsf F$; right child $\mathsf I$.
+\end{itemize}
+The root and its chain of right children have type $\none$, which behaves
+like $\mathsf I$ with Proposition~\ref{prop:split}(a) in place of (b).
+
+By Corollary~\ref{cor:rules} the splits and the transitions into and out of
+type $\mathsf E$ are exact at nodes of type $\none$, $\mathsf F$ and
+$\mathsf E$. The model deviates from the true chain only at the right
+children that it calls $\mathsf I$, that is, right children whose maximum is
+at a position $p\ne m-1$. There are three deviations. For $p=0$ the node is
+in truth of type $\mathsf F$, so its right child is of type $\mathsf E$ with
+probability $1/2$. For $p\in\{1,M\}$ the split is (c) and not (b). For
+$1\le p\le M$ the right child is of type $\mathsf E$ with probability
+$h_m(p)$ and not $0$.
+
+\paragraph{Constants of the model.}
+Let $g(\theta)=\frac{6}{(\theta+2)(\theta+3)}$, $h_1(\theta)=\frac{2}{\theta+2}$
+and $h_2(\theta)=\frac{2}{(\theta+1)(\theta+2)}$; these are the $\theta$-th
+moments of the limiting left and right shares. With rows and columns ordered
+$\mathsf F,\mathsf E,\mathsf I$, the matrix of $\theta$-th moments of the
+shares passed to children of each type is
+\[
+\mathbf M(\theta)=\begin{pmatrix} g & g/2 & g/2\\ h_1 & h_2 & 0\\ g & 0 & g\end{pmatrix}.
+\]
+$\mathbf M(1)$ is stochastic with stationary vector
+$\pi=(\tfrac{8}{15},\tfrac{3}{15},\tfrac{4}{15})$: in the limit one fifth of
+the total size of all nodes belongs to nodes of type $\mathsf E$. The mean of
+$-\sum V\ln V$ over the two shares $V$ is $\tfrac{7}{12}$ for types
+$\mathsf F,\mathsf I$ and $\tfrac12$ for type $\mathsf E$. Hence the sum of
+the sizes of all nodes has leading term
+\[
+\Bigl(\tfrac{12}{15}\cdot\tfrac{7}{12}+\tfrac{3}{15}\cdot\tfrac12\Bigr)^{-1} n\ln n
+=\tfrac{30}{17}\,n\ln n
+\qquad\text{against}\qquad \tfrac{12}{7}\,n\ln n
+\]
+for textbook median-of-three quicksort, a ratio of $35/34\approx 1.029$.
+
+For the height, write $\rho(\theta)$ for the spectral radius of
+$\mathbf M(\theta)$ and
+\[
+\gamma=\inf_{\theta>1}\frac{\theta}{-\ln\rho(\theta)}.
+\]
+Since $\rho(1)=1$, $\rho$ decreases, and $\rho(\theta)$ is at least the
+smallest row sum $2g(\theta)$ for $\theta\ge1$, the quotient
+$\theta/(-\ln\rho(\theta))$ is positive for $\theta>1$ and tends to infinity
+as $\theta\downarrow1$ and as $\theta\to\infty$, where
+$-\ln\rho(\theta)\le\ln\bigl((\theta+2)(\theta+3)/12\bigr)$; so the infimum
+is attained at a finite $\theta^*>1$ and $\gamma>0$.
+Numerically:
+\begin{center}
+\begin{tabular}{lcc}
+ & $\gamma$ (in $\ln n$) & in $\log_2 n$\\\hline
+uniform random pivot, $\rho=2/(\theta+1)$ & $4.3111$ & $2.9882$\\
+textbook median of three, $\rho=2g$ & $3.1926$ & $2.2129$\\
+three-type model & $3.3691$ & $2.3353$
+\end{tabular}
+\end{center}
+Both median-of-three values exceed the multiplier $2$ of the depth limit.
+The textbook value is Devroye's constant $c(1)$ for median of three
+\cite{Dev93}; to six decimals it is $3.192583$ (see after
+Corollary~\ref{cor:fallback}). For textbook median-of-three quicksort it follows from this
+constant and the depth limit of \cite{Mus} that the depth limit is reached
+with probability tending to one. What is new here is the constant $3.3691$
+for libstdc++.
+Section~\ref{sec:height} proves that $\gamma\ln n$ is the height of the true
+partition tree, and Section~\ref{sec:cost} that $\tfrac{30}{17}n\ln n$ is
+the leading term of its cost.
+
+\section{Where the maximum lands}\label{sec:landing}
+
+After S1 call a position $x'\ge 1$ \emph{small} or \emph{large} according to
+whether its key is smaller or larger than $v$, and let $x$ be the position of
+the maximum.
+
+\begin{lemma}[landing]\label{lem:landing}
+Suppose $x<c$ and put $w=c-x$. In \textup{S2} the maximum is swapped to the
+$w$-th small position to the right of $x$; call it $j$. Then $p'=j-c$ is the
+number of large positions strictly between $x$ and $j$. Consequently, for
+every $Y\ge 0$ with $c+Y\le m-1$,
+\[
+p'\le Y\iff\text{at most $Y$ of the positions $x+1,\dots,c+Y$ are large.}
+\]
+\end{lemma}
+
+\begin{proof}
+Let $L_1<L_2<\cdots$ be the large positions and $S_1>S_2>\cdots$ the small
+positions, and put $L_0=0$ and $S_0=m$. We show by induction on $r$ that the
+$r$-th swap of S2 exchanges $L_r$ and $S_r$. Suppose the first $r-1$ swaps
+exchanged $L_1$ and $S_1$, \dots, $L_{r-1}$ and $S_{r-1}$. Then
+$L_{r-1}<S_{r-1}$, and the next round starts with $i=L_{r-1}+1$ and
+$j=S_{r-1}$. Every swap so far wrote to positions $\le L_{r-1}$ or
+$\ge S_{r-1}$, so no position strictly between $L_{r-1}$ and $S_{r-1}$ has
+been touched, and each of them still holds its key from after S1. Hence
+line~1 stops at $L_r$ if $L_r<S_{r-1}$, and otherwise at a position
+$\ge S_{r-1}$; line~2 stops at $S_r$ if $S_r>L_{r-1}$, and otherwise at a
+position $\le L_{r-1}$. A swap needs $i<j$. So a round that swaps has $i=L_r$
+and $j=S_r$, and a round in which a pointer reaches past the interval
+$(L_{r-1},S_{r-1})$ returns without swapping. (In that last round the
+pointers may stop at positions that earlier swaps have written to.)
+
+So the $r$-th swap exchanges $L_r$, the $r$-th large position from the left,
+with $S_r$, the $r$-th small position from the right. Let $k$ be the number
+of large positions in $[1,x]$, so that $x=L_k$. By
+Lemma~\ref{lem:motion}(a) the maximum is moved, hence by the $k$-th swap, to
+$S_k$, the $k$-th small position from the right. There are $c-1$ small
+positions, and $x-k$ of them are to the left of $x$; so $w+k-1$ are to the right of $x$, and the $k$-th from the right is
+the $w$-th from the left. Between $x$ and $j$ there are $w-1$ small
+positions, hence $j-x-1-(w-1)=j-c$ large ones. Finally $p'\le Y$ iff
+$j\le c+Y$ iff at least $w$ of the $w+Y$ positions $x+1,\dots,c+Y$ are small.
+\end{proof}
+
+\begin{lemma}[no landing near the front]\label{lem:front}
+Let $10\le K\le m$, $0\le p\le m-2$ and $0\le Y\le K-2$, and let the input be
+$p$-uniform of size $m$. Then
+\[
+\Prob\bigl(p'\le Y,\ s\ge K\bigr)\le\frac{7Y+24}{K-2}.
+\]
+\end{lemma}
+
+Since $s\ge K>Y+1$, the event excludes $p'=s-1$. The probability is over the
+whole input; in particular it averages over the split $c$. This is essential,
+see Remark~\ref{rem:pointwise}.
+
+\begin{proof}
+Let $\omega$ record $q$ and, when the maximum is not a sample, which of the
+two other sample positions holds the smaller key. Then $\omega$ is independent
+of the set of sample keys, hence of $c$, and $x$ is a function of $\omega$.
+By Proposition~\ref{prop:split}, $\Prob(c=r\mid\omega)\le 2/(m-1)$ for all $r$
+(this needs $m\ge 5$). Given $\omega$ and the sample keys, the keys that are
+neither samples nor the maximum are in uniformly random order. After S1 they
+occupy the \emph{free} positions: all positions in $[1,m-1]$ except $x$ and
+the sample positions other than $q$. Let $N$ be the number of free positions
+and $\lambda$ the number of large ones. There are two regimes.
+\begin{itemize}
+\item $p\notin\{1,M\}$. The maximum is not a sample; $x=q$ if $p=0$ and
+$x=p$ otherwise, so $x$ and the two sample positions other than $q$ are
+three distinct positions, and $N=m-4$. The free keys are all keys except the
+maximum and the three samples. Of the $s-1$ keys other than the maximum that
+are larger than $v$, one is a sample, so $\lambda=s-2$.
+\item $p\in\{1,M\}$. The maximum is a sample and $x=p$ is one of the two
+sample positions other than $q$, so $N=m-3$. The free keys are all keys
+except the three samples. The third sample is smaller than $v$, so all
+$s-1$ keys other than the maximum that are larger than $v$ are free, and
+$\lambda=s-1$.
+\end{itemize}
+In both regimes exactly one of the $c-1$ keys smaller than $v$ is a sample,
+so $N-\lambda=c-2$; and $N\le m-3$, $\lambda\ge s-2$. The set of free
+positions is a function of $\omega$, and $\lambda$ is a function of $c$, the
+regime being fixed by $p$. So, given $\omega$ and the sample keys, the large
+free positions form a uniformly random $\lambda$-subset of the free
+positions, a law that depends on the sample keys only through $c$. Averaging
+over the sample keys with $c$ fixed, the same holds given $(c,\omega)$.
+
+\emph{Unmoved maximum.} If $c\le x$ then $p'=x-c$ by
+Lemma~\ref{lem:motion}(a), so $p'\le Y$ forces $x-Y\le c\le x$. This has
+probability at most $2(Y+1)/(m-1)$.
+
+\emph{Moved maximum.} Let $c=x+d$ with $d\ge 1$ and $s\ge K$, that is
+$1\le d\le m-K-x$; each such $c$ lies in $[2,m-K]$ and has positive
+probability. Then $c+Y\le m-2$, and by Lemma~\ref{lem:landing} the event
+$p'\le Y$ means that at most $Y$ of the $d+Y$ positions $x+1,\dots,c+Y$ are
+large. These positions exclude $1$, $x$ and $m-1$, so at most one of them,
+namely $M$, is not free. Hence at least $d+Y-1\ge d-1$ of them are free, and
+they are the leftmost free positions to the right of $x$. Let $X_d$ be the
+number of large positions among the $d-1$ leftmost free positions to the
+right of $x$. These $d-1$ positions depend on $\omega$ and $d$ but not on
+$Y$, and $X_d\le Y$ on the event. Given $c$ and $\omega$, $X_d$ is
+hypergeometric with mean $\mu_d=(d-1)\lambda/N\ge (d-1)\kappa$, where
+$\kappa=(K-2)/m$. This inequality uses $\lambda\ge s-2\ge K-2$ and
+$N\le m-3$, so it needs $s\ge K$; this is why the sum below runs only over
+$d\le m-K-x$. By Hoeffding's
+comparison of sampling without and with replacement \cite{Hoe} and the
+Chernoff bound, $\Prob(X_d\le\mu_d/2)\le e^{-\mu_d/8}$. Hence
+$\Prob(X_d\le Y\mid c,\omega)\le e^{-(d-1)\kappa/8}$ whenever
+$(d-1)\kappa\ge 2Y$. Bounding the at most $1+2Y/\kappa$ other terms by $1$,
+\[
+\sum_{d=1}^{m-K-x}\Prob(X_d\le Y\mid c=x+d,\omega)
+\le\Bigl(1+\frac{2Y}{\kappa}\Bigr)+\sum_{d\ge1}e^{-(d-1)\kappa/8}
+\le 2+\frac{2Y+8}{\kappa}.
+\]
+Since $\Prob(c=x+d\mid\omega)\le2/(m-1)$, multiplying by $2/(m-1)$ and adding
+the unmoved case gives, given $\omega$ and hence also unconditionally,
+\[
+\Prob(p'\le Y,\ s\ge K)\le\frac{2Y+6}{m-1}+\frac{(4Y+16)\,m}{(m-1)(K-2)}
+\le\frac{7Y+24}{K-2},
+\]
+because $m\ge K\ge 10$.
+\end{proof}
+
+\begin{corollary}[hazard from the front half]\label{cor:hazard}
+Put $\eta(0)=\tfrac12$, $\eta(1)=\tfrac56$ and
+$\eta(y)=\frac{2}{(y+1)(y+2)}$ for $y\ge2$. Under the assumptions of
+Lemma~\ref{lem:front},
+\[
+\mathbb{E}\bigl[\eta(p')\,;\ p'\le s-2,\ s\ge K\bigr]\le\frac{42}{K-2}.
+\]
+By Theorem~\ref{thm:step}\textup{(ii)}, given $(c,p')$ the right child is
+$p'$-uniform, so by Proposition~\ref{prop:end} its own right child has its
+maximum at its last index (type $\mathsf E$) with probability $h_s(p')$. By
+Proposition~\ref{prop:end} also $h_s(y)\le\eta(y)$ for
+$y<\lfloor s/2\rfloor$ and $h_s(y)=0$ for $\lfloor s/2\rfloor<y\le s-2$.
+Hence the joint probability, over the step of the parent and the step of its
+right child, that $s\ge K$, $p'\le s-2$, $p'\ne\lfloor s/2\rfloor$ and the
+right child of the right child has type $\mathsf E$ is
+$\mathbb E\bigl[h_s(p');\ p'\le s-2,\ p'\ne\lfloor s/2\rfloor,\ s\ge K\bigr]
+\le 42/(K-2)$. For $p=m-1$ this event is empty, since then $p'=s-1$. A
+$\none$-uniform parent is the average of the $p$-uniform ones over
+$0\le p\le m-1$, so the bound holds for it too. So it holds whatever the type
+of the parent. It does not bound the probability conditional on $s\ge K$,
+which can be $\tfrac12$: for $m=K+2$ and $p=2$ we have $x=2$, the event
+$s\ge K$ forces $c=2$, hence $p'=0$ by Lemma~\ref{lem:motion}(a), and
+$h_K(0)=\tfrac12$.
+\end{corollary}
+
+\begin{proof}
+The contribution of $p'\le 1$ is at most $\Prob(p'\le1,s\ge K)\le 31/(K-2)$,
+by Lemma~\ref{lem:front} with $Y=1$, since $\eta\le1$.
+For $y\ge2$, summation by parts with
+$\eta(y)-\eta(y+1)=\frac{4}{(y+1)(y+2)(y+3)}$ and Lemma~\ref{lem:front} for
+$y\le K-2$ gives at most
+\[
+\frac{1}{K-2}\sum_{y\ge2}\frac{4(7y+24)}{(y+1)(y+2)(y+3)}+\eta(K-1)
+=\frac{59}{6\,(K-2)}+\frac{2}{K(K+1)},
+\]
+using $\sum_{y\ge2}\frac{1}{(y+1)(y+2)(y+3)}=\frac1{24}$ and
+$\sum_{y\ge2}\frac{y}{(y+1)(y+2)(y+3)}=\frac5{24}$. Adding the two parts,
+\[
+\frac{31}{K-2}+\frac{59}{6\,(K-2)}+\frac{2}{K(K+1)}\le\frac{42}{K-2}
+\qquad(K\ge10),
+\]
+because $31+\frac{59}{6}=\frac{245}{6}$ and
+$\frac{2(K-2)}{K(K+1)}<\frac2K\le\frac15$.
+\end{proof}
+
+\begin{remark}[pointwise bounds fail]\label{rem:pointwise}
+One cannot ask for a bound $C/m$ on the probability of each single position.
+
+\emph{Given the split.} Let the parent have type $0$. With probability $1/3$,
+independently of $c$, the maximum goes to $x=M$ in S1. If $c\le M$ it is not
+moved, so $p'=M-c$. Hence $\Prob(p'=M-c\mid c)\ge 1/3$ for every $c\le M$: an
+atom at one position of the front half of the right child. A statement
+conditional on the exact sizes along the ancestral line is therefore false.
+
+\emph{Averaged over the split.} Even then the largest point mass is not
+$O(1/m)$. For a moved maximum, with $x=\xi m$ and $c=\gamma m$, where
+$0<\xi<1$ and $\xi<\gamma<1$, the landing
+index is close to $m(1-\gamma)(\gamma-\xi)/\gamma$. As a function of $\gamma$
+this has an interior maximum $m(1-\sqrt\xi)^2$ at
+$\gamma=\sqrt\xi\in(\xi,1)$, and mass
+accumulates there. In the runs of Section~\ref{sec:checks},
+$m\max_y\Prob(p'=y)$ grows with $m$ and the maximiser sits where this
+predicts.
+
+What the hazard needs is weaker: the positions that matter are those near the
+front and the middle sample, and only their total weighted mass has to be
+small. This is Theorem~\ref{thm:eps} below.
+\end{remark}
+
+\begin{lemma}[local bound for the hypergeometric law]\label{lem:local}
+Let $X$ be the number of marked items among $n$ items drawn without
+replacement from $N$ items of which $\lambda$ are marked. If the four numbers
+$\lambda n/N$, $\lambda(N-n)/N$, $(N-\lambda)n/N$ and $(N-\lambda)(N-n)/N$
+are all at least $2$, then
+\[
+\max_t\Prob(X=t)\le\frac{6}{\pi}\sqrt{\frac{N^3}{\lambda\,(N-\lambda)\,n\,(N-n)}}.
+\]
+\end{lemma}
+
+\begin{proof}
+The ratio $\Prob(X=t+1)/\Prob(X=t)=\frac{(\lambda-t)(n-t)}{(t+1)(N-\lambda-n+t+1)}$
+decreases in $t$ and is at least $1$ iff
+$t+1\le\frac{(\lambda+1)(n+1)}{N+2}$. So the maximum is at
+$t^*=\lfloor(\lambda+1)(n+1)/(N+2)\rfloor$. Now
+\[
+\frac{(\lambda+1)(n+1)}{N+2}-\frac{\lambda n}{N}
+=\frac{\lambda(N-n)+n(N-\lambda)+N}{N(N+2)},
+\]
+and the numerator is positive and smaller than $N(N+2)$, which exceeds it by
+$(N-\lambda)(N-n)+\lambda n+N$. So this difference lies in $(0,1)$, and
+$|t^*-\lambda n/N|<1$. The expectations of $X$, $\lambda-X$, $n-X$ and
+$N-\lambda-n+X$ are the four numbers in the statement, and $t^*$,
+$\lambda-t^*$, $n-t^*$ and $N-\lambda-n+t^*$ differ from them by
+$\pm(t^*-\lambda n/N)$, so by less than $1$. An expectation $E\ge2$ therefore
+gives a value larger than $E-1\ge E/2\ge1$. So each of the four values is at
+least half of its expectation, and at least $1$: that is,
+$1\le t^*\le\lambda-1$ and $1\le n-t^*\le N-\lambda-1$, and hence also
+$1\le n\le N-1$.
+
+By Robbins' form of Stirling's formula \cite{Rob55},
+\[
+\sqrt{2\pi k}\,(k/e)^k\,e^{1/(12k+1)}<k!<\sqrt{2\pi k}\,(k/e)^k\,e^{1/(12k)}
+\qquad(k\ge1).
+\]
+For integers $1\le b\le a-1$ this gives
+$\binom ab=\sqrt{a/(2\pi\,b\,(a-b))}\;e^{aH(b/a)}\,e^{\Delta}$, where
+$H(z)=-z\ln z-(1-z)\ln(1-z)$ and
+\[
+\frac1{12a+1}-\frac1{12b}-\frac1{12(a-b)}<\Delta
+<\frac1{12a}-\frac1{12b+1}-\frac1{12(a-b)+1}.
+\]
+Since $b\le a-1$, $12b+1<12a$ and the right side is negative; since $b\ge1$
+and $a-b\ge1$, $\Delta>-\tfrac16$. As $2\pi e^{1/3}<9$, for integers
+$1\le b\le a-1$
+\[
+\sqrt{\frac{a}{9\,b\,(a-b)}}\;e^{aH(b/a)}\le\binom ab\le
+\sqrt{\frac{a}{2\pi\,b\,(a-b)}}\;e^{aH(b/a)}.
+\]
+By the first paragraph these bounds apply to $\binom{\lambda}{t^*}$,
+$\binom{N-\lambda}{n-t^*}$ and $\binom Nn$. Apply the upper bound to the
+first two and the lower bound to the third. The
+exponentials cancel in the right direction, because $H$ is concave:
+$\lambda H(t^*/\lambda)+(N-\lambda)H((n-t^*)/(N-\lambda))\le N H(n/N)$. The
+product of the four values above is at least
+$\lambda^2(N-\lambda)^2n^2(N-n)^2/(16N^4)$, which gives the claim.
+\end{proof}
+
+\begin{lemma}[no landing on the middle sample]\label{lem:middle}
+Let $30\le K\le m$ and $0\le p\le m-2$, and let the input be $p$-uniform of
+size $m$. Then
+\[
+\Prob\bigl(p'=\lfloor s/2\rfloor,\ s\ge K\bigr)\le\frac{69}{\sqrt K}.
+\]
+\end{lemma}
+
+\begin{proof}
+We use $\omega$, the free positions, $N$ and $\lambda$ as in the proof of
+Lemma~\ref{lem:front}: $N=m-4$ and $\lambda=s-2$ if $p\notin\{1,M\}$, and
+$N=m-3$ and $\lambda=s-1$ if $p\in\{1,M\}$. In both regimes, given $c$ and
+$\omega$, there are $\lambda\ge s-2$ large and $N-\lambda=c-2$ small free
+positions, and the large ones form a uniformly random $\lambda$-subset of
+the free positions.
+
+\emph{Unmoved maximum.} Here $p'=x-c$, and $x-c=\lfloor(m-c)/2\rfloor$ has at
+most two solutions $c$: when $c$ grows by one the left side drops by one and
+the right side by $0$ or $1$, never by $0$ twice in a row. This contributes
+at most $4/(m-1)$.
+
+\emph{Moved maximum, $c<30$.} At most $58/(m-1)$.
+
+\emph{Moved maximum, $c\ge30$, $s\ge K$.} Put $j^*=c+\lfloor s/2\rfloor$ and
+$J=\{x+1,\dots,j^*-1\}$. By Lemma~\ref{lem:landing}, $p'=\lfloor s/2\rfloor$
+implies that exactly $\lfloor s/2\rfloor$ positions of $J$ are large. The
+positions $1$ and $x$ lie to the left of $J$ and $m-1\ge j^*$ to its right,
+so $M$ is the only position of $J$ that can be non-free, and by the
+definition of the free positions it is non-free only if $q\ne M$. In that
+case its label is fixed by $\omega$. If the maximum is not a sample, $\omega$
+records which of the two sample positions other than $q$ holds the smaller
+key. If $p=1$ and $q=m-1$, then $a_1$ is the maximum and $a_{m-1}=v$, so $a_M$
+is the smallest sample and lies below $v$. If $p=M$, then $x=M\notin J$. So the
+event implies $X=t$, where $X$ is the number of large free
+positions in $J$ and $t=t(c,\omega)\in\{\lfloor s/2\rfloor-1,\lfloor s/2\rfloor\}$.
+Given $c$ and $\omega$, $X$ is hypergeometric: $n$ draws, where $n$ is the
+number of free positions in $J$, from $N$ items of which $\lambda$ are marked.
+Because $s\ge30$, both $t\ge 3s/8$ and $\lambda-t\ge 3s/8$.
+
+(i) If $n\le N/10$, then $\mathbb E X\le\lambda/10\le s/10$. By Hoeffding's
+comparison \cite{Hoe} and the Chernoff bound
+$\Prob(Z\ge a)\le(e\,\mathbb EZ/a)^a$,
+$\Prob(X\ge 3s/8)\le(8e/30)^{3s/8}\le(3/4)^{3K/8}$.
+
+(ii) If $N-n\le N/10$, the same bound holds for $\lambda-X$, the number of
+large free positions outside $J$.
+
+(iii) Otherwise $n/N$ and $(N-n)/N$ exceed $1/10$, and $\lambda\ge28$,
+$N-\lambda\ge28$, so Lemma~\ref{lem:local} applies. With
+$n(N-n)\ge 0.09N^2$,
+$\lambda(N-\lambda)\ge\tfrac12N\min(\lambda,N-\lambda)$ and
+$\min(\lambda,N-\lambda)\ge\tfrac{14}{15}\min(s,c)$ it gives
+\[
+\Prob(X=t\mid c,\omega)\le\frac{6}{\pi}\sqrt{\frac{2}{0.09\,\min(\lambda,N-\lambda)}}
+\le\frac{9.33}{\sqrt{\min(s,c)}}.
+\]
+
+\emph{Sum.} Each value $k=\min(c,m-c)$ occurs for at most two $c$, and
+$k\le m/2$, so by comparison with an integral
+\[
+\sum_{c=1}^{m-1}\min(c,m-c)^{-1/2}\le2\sum_{1\le k\le m/2}k^{-1/2}
+\le2\int_0^{(m+1)/2}u^{-1/2}\,du=4\sqrt{(m+1)/2}.
+\]
+For $c\ge30$ the bound $(3/4)^{3K/8}$ of (i) and (ii) does not depend on $c$,
+and $\sum_r\Prob(c=r\mid\omega)\le1$, so these cases contribute at most
+$(3/4)^{3K/8}$ in total. The bound of (iii) is multiplied by
+$\Prob(c=r\mid\omega)\le 2/(m-1)$ and summed over $c$ with the integral
+comparison above; $2\cdot9.33\cdot4/\sqrt2\le52.8$. Adding the cases with an
+unmoved maximum and with $c<30$, given $\omega$ and hence also
+unconditionally,
+\[
+\Prob\bigl(p'=\lfloor s/2\rfloor,\ s\ge K\bigr)\le\frac{62}{m-1}
++\Bigl(\frac34\Bigr)^{3K/8}+\frac{52.8\sqrt{m+1}}{m-1}\le\frac{69}{\sqrt K},
+\]
+because $m\ge K\ge30$.
+\end{proof}
+
+\begin{theorem}[deviation from the three-type model]\label{thm:eps}
+For $K\ge 30$ let
+\[
+\varepsilon_K=\sup_{m\ge K}\ \sup_{0\le p\le m-2}\
+\mathbb{E}\Bigl[\eta(p')\mathbf 1\{p'<\lfloor s/2\rfloor\}
++\mathbf 1\{p'=\lfloor s/2\rfloor\}\ ;\ p'\le s-2,\ s\ge K\Bigr],
+\]
+the expectation being for a $p$-uniform parent of size $m$. Then
+\[
+\varepsilon_K\le\frac{42}{K-2}+\frac{69}{\sqrt K}\xrightarrow[K\to\infty]{}0.
+\]
+\end{theorem}
+
+\begin{proof}
+Corollary~\ref{cor:hazard} and Lemma~\ref{lem:middle}.
+\end{proof}
+
+Up to a factor $2$, $\varepsilon_K$ bounds the joint probability, over the
+step of the parent and the step of its right child, that the right child has
+size $s\ge K$ and $p'\le s-2$, so that the model calls it $\mathsf I$, and
+that it deviates from the three-type model at its own step, that is, it is
+in truth of type $\mathsf F$, or it is split by rule (c), or its right child
+is of type $\mathsf E$. As in Corollary~\ref{cor:hazard}, this is not a
+bound on the probability conditional on $s\ge K$. The bound holds whatever the type of the
+parent, so it applies again to the next right child.
+
+\begin{remark}[true orders of magnitude]\label{rem:orders}
+The bounds are crude. In the runs of Section~\ref{sec:checks} the hazard is
+of order $1/m$ for every parent tried. The probability of landing on the
+middle sample is about $3/m$ or less for typical $p$, and larger for $p=M$:
+with $x=M$ and $c=m-s$ the landing index is close to $s/2-s^2/(2m)$, which
+stays within the fluctuations of order $\sqrt s$ as long as $s\lesssim m^{2/3}$,
+and the split law (c) gives $\Prob(c=m-s)\approx 2/m$ there. This predicts a
+probability of order $(m^{1/3}-\sqrt K)/m$, that is $\Theta(m^{-2/3})$. The
+measured values $17.5/m$, $37.0/m$ and $64.6/m$ at $m=10^3$, $4\cdot10^3$,
+$1.6\cdot10^4$ (with $K=17$) are $2.98$, $3.15$ and $3.07$ times
+$(m^{1/3}-\sqrt{17})/m$.
+\end{remark}
+
+\section{The height}\label{sec:height}
+
+Let $H_n$ be the largest depth of an internal node of the partition tree of a
+uniformly random permutation of $n$ distinct keys, for a fixed threshold
+$\tau\ge3$. We take $n>\tau$, so that the root is internal and $H_n$ is
+defined. The matrix $\mathbf M(\theta)$ is irreducible, $\rho(1)=1$, and
+$\rho$ is continuous and strictly decreasing, so $\rho(\theta)<1$ for
+$\theta>1$ and $\gamma\in(0,\infty)$. More precisely, $\theta/(-\ln\rho(\theta))$
+tends to infinity as $\theta\downarrow1$ and, since $\rho(\theta)\ge2g(\theta)$
+for $\theta\ge1$ (proof of Corollary~\ref{cor:fallback}), also as
+$\theta\to\infty$; so the infimum defining $\gamma$ is attained at a finite
+$\theta^*>1$, and $\gamma>0$.
+
+\begin{lemma}[coupling of the split]\label{lem:coupling}
+For each of the laws \textup{(a)}, \textup{(b)}, \textup{(c)} of
+Proposition~\ref{prop:split} and every $m\ge4$ there is a coupling of $c$
+with a random variable $V$ such that
+$\Prob(|c/m-V|>2/m)\le 4/m$, where $V$ is the median of three independent
+uniform variables for \textup{(a)} and \textup{(b)}, and the larger of two
+for \textup{(c)}. Consequently, for $\theta\ge1$,
+\[
+\bigl|\mathbb E(c/m)^\theta-\mathbb EV^\theta\bigr|\le\frac{2\theta+4}{m},
+\qquad
+\bigl|\mathbb E(s/m)^\theta-\mathbb E(1-V)^\theta\bigr|\le\frac{2\theta+4}{m},
+\]
+and $(\mathbb EV^\theta,\mathbb E(1-V)^\theta)$ equals $(g,g)$ for
+\textup{(a)}, \textup{(b)} and $(h_1,h_2)$ for \textup{(c)}.
+\end{lemma}
+
+\begin{proof}
+Let $U_1,U_2,U_3$ be independent and uniform, $k=m$ for (a) and $k=m-1$
+otherwise, and $R_i=\lceil kU_i\rceil$. With probability at least $1-3/k$ the
+ranks used are distinct; conditionally on this they are a uniform subset in
+uniform order, so their median (their maximum for (c)) has the law of $c$ and
+equals $\lceil kV\rceil$. Then $|c/m-V|\le 2/m$. Off this event draw $c$
+independently from its law. Since $3/k\le4/m$, this is the coupling. The
+moment bounds follow from $|x^\theta-y^\theta|\le\theta|x-y|$ on $[0,1]$.
+\end{proof}
+
+\paragraph{Deviation weights.} For $m\ge2$ and $M=\lfloor m/2\rfloor$ put
+$w_m(0)=w_m(m-1)=0$ and, for $1\le t\le m-2$, $w_m(t)=1$ if $t\in\{1,M\}$ and
+$w_m(t)=h_m(t)$ otherwise. So $0\le w_m\le1$, and $w_m(t)>0$ only where the
+three-type model deviates from the true chain: at the types $1$ and $M$,
+which split by rule (c), and at the types $2\le t<M$, whose right child has
+its maximum at its last index with probability $h_m(t)>0$. Nodes of type $0$
+and $m-1$ follow the three-type model exactly, as types $\mathsf F$ and
+$\mathsf E$: by Proposition~\ref{prop:end}, $h_m(0)=\tfrac12$ independently of
+$c$, and for $t=m-1$ the maximum stays at the last index; so they carry no
+deviation weight.
+
+\begin{theorem}[upper bound]\label{thm:upper}
+Let $\theta>1$ and $\delta>0$. There are $K$ and $C$ such that for all $n$
+and all $d\ge0$
+\[
+\Prob\bigl(\text{some node at depth $d$ has size at least $K$}\bigr)
+\le C\,n^{\theta}\,\bigl(\rho(\theta)+\delta\bigr)^{d}.
+\]
+Consequently, for every $\gamma'>\gamma$ there is $\zeta>0$ with
+$\Prob(H_n\ge\gamma'\ln n)=O(n^{-\zeta})$.
+\end{theorem}
+
+\begin{proof}
+Write $\rho=\rho(\theta)$, $g,h_1,h_2$ for the values at $\theta$. Let
+$v=(v_{\mathsf F},v_{\mathsf E},v_{\mathsf I})$ be the positive right
+eigenvector of $\mathbf M(\theta)$ for $\rho$, scaled so that its smallest
+entry is $1$; put $V_0=\max v-1$ and
+$B=(h_1v_{\mathsf F}+h_2v_{\mathsf I}+V_0)/\rho$, so that $V_0\le\rho B$.
+
+\emph{Potential.} For a label $(m,t)$ with $m\ge2$, so that $0\ne m-1$, let
+$\Phi(m,\none)=v_{\mathsf I}$, $\Phi(m,0)=v_{\mathsf F}$,
+$\Phi(m,m-1)=v_{\mathsf E}$, and for $1\le t\le m-2$
+\[
+\Phi(m,t)=v_{\mathsf I}+B\,w_m(t),
+\]
+with the deviation weights $w_m$ defined above. Then
+$1\le\Phi\le\Phi_{\max}:=1+V_0+B$. Let
+$e_K=(4\theta+8)\Phi_{\max}/K+2(B+V_0)\,\varepsilon_K$ and choose
+$K\ge\max(30,\tau+1)$ with $e_K\le\delta$; this is possible by
+Theorem~\ref{thm:eps}. Since $K>\tau$, every node of size at least $K$ is
+internal.
+
+\emph{Claim.} For every label $(m,t)$ with $m\ge K$, with the expectation
+over the two children $v$ of a node with this label,
+\begin{equation}\label{eq:super}
+\mathbb E\Bigl[\sum_{v:\ m_v\ge K}\Bigl(\frac{m_v}{m}\Bigr)^{\theta}
+\Phi(\lambda_v)\Bigr]\le(\rho+\delta)\,\Phi(m,t).
+\end{equation}
+
+\emph{The right child.} Let $0\le t\le m-2$. On $\{p'=s-1\}$ the right child
+has $\Phi=v_{\mathsf E}$; otherwise
+$\Phi\le v_{\mathsf I}+(B+V_0)\bigl(w_s(p')+\mathbf 1\{p'=0\}\bigr)$. For
+$0\le y\le s-2$ one has
+$w_s(y)+\mathbf 1\{y=0\}\le2\bigl(\eta(y)\mathbf 1\{y<\lfloor s/2\rfloor\}
++\mathbf 1\{y=\lfloor s/2\rfloor\}\bigr)$. Hence, by Theorem~\ref{thm:eps},
+\begin{equation}\label{eq:right}
+\mathbb E\Bigl[\Bigl(\frac sm\Bigr)^{\theta}\Phi(\text{right child});\ s\ge K\Bigr]
+\le v_{\mathsf I}\,\mathbb E\Bigl(\frac sm\Bigr)^{\theta}
++(v_{\mathsf E}-v_{\mathsf I})\,\mathbb E\Bigl[\Bigl(\frac sm\Bigr)^{\theta};\ p'=s-1\Bigr]
++2(B+V_0)\,\varepsilon_K.
+\end{equation}
+
+\emph{Cases.} The left child always has $\Phi=v_{\mathsf F}$. We use
+Lemma~\ref{lem:coupling} for the moments and collect all errors in $e_K$.
+\begin{itemize}
+\item $t=\none$: the right child has type $\none$. The left side of
+\eqref{eq:super} is at most
+$gv_{\mathsf F}+gv_{\mathsf I}+e_K=\rho v_{\mathsf I}+e_K$.
+\item $t=m-1$: split (c), right child of type $\mathsf E$. At most
+$h_1v_{\mathsf F}+h_2v_{\mathsf E}+e_K=\rho v_{\mathsf E}+e_K$.
+\item $t=0$: split (b); $\{p'=s-1\}$ has probability $1/2$ and is independent
+of $c$ (Proposition~\ref{prop:end}). By \eqref{eq:right}, at most
+$gv_{\mathsf F}+\tfrac g2v_{\mathsf E}+\tfrac g2v_{\mathsf I}+e_K
+=\rho v_{\mathsf F}+e_K$.
+\item $2\le t\le m-2$, $t\ne M$: split (b) and
+$\Prob(p'=s-1)=h_m(t)=w_m(t)$. By \eqref{eq:right}, at most
+$gv_{\mathsf F}+gv_{\mathsf I}+V_0w_m(t)+e_K
+\le\rho\bigl(v_{\mathsf I}+Bw_m(t)\bigr)+e_K$.
+\item $t\in\{1,M\}$: split (c). By \eqref{eq:right}, at most
+$h_1v_{\mathsf F}+h_2v_{\mathsf I}+V_0+e_K=\rho B+e_K$.
+\end{itemize}
+In every case the bound is at most $(\rho+\delta)\Phi(m,t)$, because
+$e_K\le\delta\le\delta\,\Phi(m,t)$.
+
+\emph{Iteration.} Let
+$Z_d=\sum m_u^{\theta}\Phi(\lambda_u)$, summed over the nodes $u$ at depth $d$
+with $m_u\ge K$. A node of size at least $K$ is a child of a node of size at
+least $K$. By Theorem~\ref{thm:tree} and \eqref{eq:super},
+$\mathbb E[Z_{d+1}\mid\mathcal G_d]\le(\rho+\delta)Z_d$ at every depth $d$.
+Since $Z_0\le n^{\theta}v_{\mathsf I}$, this gives, for all $n$ and all
+$d\ge0$,
+\[
+\mathbb EZ_d\le(\rho+\delta)^d\,v_{\mathsf I}\,n^{\theta}.
+\]
+Every node counted
+in $Z_d$ contributes at least $K^{\theta}$. Markov's inequality gives the
+first claim with $C=v_{\mathsf I}K^{-\theta}$.
+
+\emph{Height.} Sizes strictly decrease along every path, so $H_n$ exceeds the
+largest depth of a node of size at least $K$ by at most $K$. Given
+$\gamma'>\gamma$, choose $\theta>1$ and then $\delta>0$ with
+$\rho(\theta)+\delta<1$ and
+$\theta/(-\ln(\rho(\theta)+\delta))<\gamma'$, and apply the first claim with
+$d=\lceil\gamma'\ln n\rceil-K$, taking $n$ large enough that $d\ge0$.
+\end{proof}
+
+For the lower bound we compare with a process that has no sizes.
+
+\begin{definition}[ideal process]
+The \emph{ideal process} is the branching random walk with types
+$\mathsf F,\mathsf E,\mathsf I$ in which every individual has a left and a
+right child with \emph{shares} $V$ and $1-V$: $V$ is the median of three
+independent uniform variables for types $\mathsf F$ and $\mathsf I$ and the
+larger of two for type $\mathsf E$. The left child has type $\mathsf F$. The
+right child of an $\mathsf E$ has type $\mathsf E$, that of an $\mathsf I$
+has type $\mathsf I$, and that of an $\mathsf F$ has type $\mathsf E$ or
+$\mathsf I$ with probability $1/2$ each, independently of $V$. The
+\emph{product} of an individual is the product of the shares on its
+ancestral line.
+\end{definition}
+
+The matrix of $\theta$-th moments of the shares of this process is
+$\mathbf M(\theta)$. It is irreducible, every individual has two children,
+and all moments are finite. Read $-\ln(\text{share})\ge0$ as the birth time
+of a child, reckoned from the birth of its parent. The shares have densities
+on $(0,1)$, so the birth times are finite and positive almost surely. Then the ideal process is
+a multitype Crump--Mode process in the sense of \cite{Big76}: finitely many
+types, finitely many children, irreducible (even primitive, since an
+$\mathsf F$ has an $\mathsf F$ child), and supercritical, the mean matrix
+$\mathbf M(0)$ having largest eigenvalue $2$; it survives with probability
+one. The matrix $\Phi(\theta)$ of \cite[(2.5)]{Big76} is
+$\mathbf M(\theta)$, its largest eigenvalue is $\rho(\theta)$, and the
+constant of \cite[Section~2]{Big76} is
+$\inf\{a:\inf_{\theta\ge0}e^{\theta a}\rho(\theta)\ge1\}
+=\sup_{\theta>0}(-\ln\rho(\theta))/\theta=1/\gamma$. Here $\theta>0$ may be
+replaced by $\theta>1$, as in the definition of $\gamma$: since $\rho$
+decreases and $\rho(1)=1$, $(-\ln\rho(\theta))/\theta$ is $\le0$ on $(0,1]$
+and $>0$ on $(1,\infty)$; in the same way
+$\inf_{\theta>0}\ln\rho(\theta)/\theta=-1/\gamma$. The time of the first
+birth in generation $\ell$ is $-R_\ell$ in the notation below. So
+\cite[Theorem~2]{Big76}, which needs no further hypothesis, reads:
+
+\begin{theorem}[Biggins]\label{thm:biggins}
+Let $R_\ell$ be the largest value of the logarithm of the product over the
+individuals of generation $\ell$ of the ideal process, started from one
+individual of any type. Then
+\[
+\frac{R_\ell}{\ell}\longrightarrow\inf_{\theta>0}\frac{\ln\rho(\theta)}{\theta}
+=-\frac1\gamma\qquad\text{almost surely.}
+\]
+\end{theorem}
+
+The classical one-type framework of Broutin and Devroye \cite{BD06} does not
+apply directly to this multitype process, so we use Biggins' multitype
+theorem.
+
+\begin{lemma}[growth of the ideal process]\label{lem:growth}
+Let $0<\gamma''<\gamma$. There is $\ell\ge1$ such that, with
+$a=e^{-\ell/\gamma''}$, the number $N$ of individuals of type $\mathsf F$ in
+generation $\ell$ of the ideal process started from one $\mathsf F$ whose
+product is at least $2a$ satisfies $\mathbb EN\ge1.1$.
+\end{lemma}
+
+\begin{proof}
+Fix $\gamma'''\in(\gamma'',\gamma)$. An individual $x$ has two grandchildren
+of type $\mathsf F$: the left children of its two children. Their shares
+relative to $x$ are positive, so there is $b>0$ such that, for every type of
+$x$, each of them has relative share at least $b$ with probability at least
+$0.8$. By Theorem~\ref{thm:biggins},
+$\Prob(R_{\ell_1}\ge-\ell_1/\gamma''')\to1$. Choose $\ell_1$ such that this
+probability is at least $0.7$ and
+$e^{-\ell_1/\gamma'''}b\ge2e^{-(\ell_1+2)/\gamma''}$, and put
+$\ell=\ell_1+2$. Let $x$ be the first individual of generation $\ell_1$, in a
+fixed order, with product at least $e^{-\ell_1/\gamma'''}$, if there is one.
+Given the first $\ell_1$ generations, the descendants of $x$ form an ideal
+process started from the type of $x$. So $\mathbb EN\ge0.7\cdot1.6$.
+\end{proof}
+
+\begin{lemma}[finite-depth comparison]\label{lem:compare}
+Fix $\ell\ge1$ and $a\in(0,1)$. For a node of type $0$ and size $m$ let $N_m$
+be the number of nodes of type $0$ at relative depth $\ell$ in its subtree
+whose size is at least $am$. Let $N$ be the number of individuals of type
+$\mathsf F$ in generation $\ell$ of the ideal process, started from one
+$\mathsf F$, with product at least $2a$. Then for all $K\ge\max(30,\tau+1)$, all
+$m\ge\max(K,2\ell)/a$ and all $k\ge1$,
+\[
+\Prob(N_m\ge k)\ge\Prob(N\ge k)-2^{\ell+1}\Bigl(\frac4K+2\varepsilon_K\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Call a node \emph{clean} if its type $t$ is $0$, or its last index, or
+satisfies $2\le t\le m_u-2$ and $t\ne\lfloor m_u/2\rfloor$; its \emph{class}
+is then $\mathsf F$, $\mathsf E$ or $\mathsf I$. A clean node splits by rule
+(b), or by rule (c) if its class is $\mathsf E$. Since $K>\tau$, every node
+of size at least $K$ is internal; this applies to the matched nodes below,
+which have size at least $am\ge K$, and to the node $v$ in the definition of
+a failure.
+
+We build the subtree and an ideal process together, generation by
+generation, matching nodes with individuals; the roots are matched. Let $u$
+be a clean node of size $m_u\ge am$ matched with an individual $x$ of the
+type given by the class of $u$. Couple the split of $u$ with the share $V$ of
+$x$ by Lemma~\ref{lem:coupling}; given $c$, draw $V$ from its conditional law
+with independent randomness. Match the left children; the left child of $u$
+has type $0$. Match the right children. If $u$ has class $\mathsf F$, let the
+right child of $x$ have type $\mathsf E$ exactly when the right child of $u$
+has its maximum at its last index; this event has probability $1/2$ and is
+independent of $c$, hence of $V$. By Theorem~\ref{thm:tree} the law of the
+family of $u$ given the past depends only on the label of $u$, so this
+defines an ideal process; where no matching is prescribed it is continued
+independently.
+
+A \emph{failure} at a matched pair is one of the following: the coupling of
+Lemma~\ref{lem:coupling} misses, which has probability at most $4/K$; or the
+right child $v$ of $u$, born with its maximum not at its last index and with
+size at least $K$, is not a clean node of class $\mathsf I$, or the right
+child of $v$ will have its maximum at its last index. Given the label of $u$, the second kind has
+probability at most $2\varepsilon_K$, by Theorem~\ref{thm:eps} and
+Proposition~\ref{prop:end}. At most $2^{\ell+1}$ pairs are involved, so the
+probability of a failure is at most $2^{\ell+1}(4/K+2\varepsilon_K)$.
+
+Suppose there is no failure, and let $x$ be an individual of generation
+$j\le\ell$ with product $\pi_x\ge2a$. We show by induction on $j$ that the
+matched node $u$ is clean, has the class of the type of $x$, satisfies
+$m_u\ge\pi_xm-2j$, and, if $x$ has type $\mathsf I$, that the right child of
+$u$ does not have its maximum at its last index. For $j=0$ this holds: $u$
+has type $0$ and $x$ type $\mathsf F$. Let $j<\ell$, let $x'$ be a child of
+$x$ with $\pi_{x'}\ge2a$, and let $u'$ be the matching child of $u$. Then
+$\pi_x\ge\pi_{x'}\ge2a$, so the claim holds for $x$, and
+$m_u\ge2am-2j\ge am\ge K$ because $am\ge2\ell$ and $am\ge K$. So $u$ is
+internal and the coupling at $(u,x)$ does not miss; hence $u'$ has size at
+least $m_uV-2$ or $m_u(1-V)-2$, which is at least
+$\pi_{x'}m-2(j+1)\ge am\ge K$. If $x'$ is a left child, $u'$ has type $0$
+and $x'$ type $\mathsf F$. Let $x'$ be a right child. If $x$ has type
+$\mathsf E$, then $x'$ has type $\mathsf E$, and $u'$ has its maximum at its
+last index by Corollary~\ref{cor:rules}. If $x$ has type $\mathsf F$ and $u'$
+has its maximum at its last index, then $x'$ has type $\mathsf E$ by
+construction. In these two cases $u'$ is clean of class $\mathsf E$. In the
+remaining cases $u'$ does not have its maximum at its
+last index (if $x$ has type $\mathsf I$, by the induction hypothesis) and
+$x'$ has type $\mathsf I$. Since there is no failure at $(u,x)$ and
+$m_{u'}\ge K$, $u'$ is then clean of class $\mathsf I$, and, by the
+look-ahead in the definition of a failure, the right child of $u'$ does not
+have its maximum at its last index. This is the claim for $x'$. For
+$j=\ell$ it shows $N_m\ge N$.
+\end{proof}
+
+\begin{theorem}[lower bound]\label{thm:lower}
+For every $\gamma''<\gamma$, $\Prob(H_n\ge\gamma''\ln n)\to1$.
+\end{theorem}
+
+\begin{proof}
+The event $\{H_n\ge\gamma''\ln n\}$ grows as $\gamma''$ decreases, so the
+claim for $\gamma''\le0$ follows from the claim for any $\gamma''\in(0,\gamma)$,
+and we may assume $0<\gamma''<\gamma$.
+
+\emph{One subtree.} Take $\ell$ and $a=e^{-\ell/\gamma''}$ from
+Lemma~\ref{lem:growth}. Choose $K\ge\max(30,\tau+1)$ with
+$2^{2\ell+1}(4/K+2\varepsilon_K)\le0.05$ and put
+$K'=\max(K,2\ell,\tau+1)/a$. Let $\nu$ be the law on $\{0,\dots,2^\ell\}$
+with $\nu[k,\infty)=\bigl(\Prob(N\ge k)-2^{\ell+1}(4/K+2\varepsilon_K)\bigr)^+$.
+Its mean is at least $1.05$, and by Lemma~\ref{lem:compare} the variable
+$N_m$ dominates $\nu$ stochastically for every $m\ge K'$.
+
+In the subtree of a node $u_0$ of type $0$ and size $m_0$ define generations:
+generation $0$ is $\{u_0\}$, and generation $j+1$ consists of the nodes of
+type $0$ at relative depth $\ell$ below a member $u$ of generation $j$ whose
+size is at least $am_u$. Members of generation $j$ have relative depth
+$j\ell$ and size at least $a^jm_0$. By Theorem~\ref{thm:tree}, given the
+labels down to that depth their subtrees are independent, each with the law
+of the subtree of a node of type $0$ of its size. So for
+$j\le J:=\lfloor\ln(m_0/K')/\ln(1/a)\rfloor$ the generations dominate a
+Galton--Watson process with offspring law $\nu$, which survives with some
+probability $q>0$. A member of generation $J$ is an internal node at relative
+depth $J\ell\ge\gamma''\ln m_0-C_1$, where $C_1=\gamma''\ln K'+\ell$. Hence
+the subtree of a node of type $0$ and size $m_0$ has height at least
+$\gamma''\ln m_0-C_1$ with probability at least $q$.
+
+\emph{All subtrees.} Fix $R\ge1$ and $\beta_0>0$. Let $r_0$ be the root and,
+as long as $r_{i-1}$ is internal, let $f_i$ and $r_i$ be its left and right
+child. So $f_1,\dots,f_R$ are the left children of the first $R$ nodes on the
+chain of right children of the root; they have type $0$. Let $E$ be the event
+that $r_0,\dots,r_{R-1}$ are internal and all $f_i$ have size at least
+$\beta n$. By Lemma~\ref{lem:coupling} the sizes of the $f_i$ divided by $n$
+converge in law to positive random variables, so there is $\beta>0$ with
+$\Prob(E)\ge1-\beta_0$ for large $n$.
+
+We condition on the steps $D_{r_0},\dots,D_{r_{R-1}}$ along the right spine,
+and on nothing else; they determine $E$ and the sizes of the $f_i$. On $E$,
+by induction on $i\le R$: given $D_{r_0},\dots,D_{r_{i-1}}$, the order
+patterns of $f_1,\dots,f_i,r_i$ are independent, every $f_k$ is $0$-uniform
+and $r_i$ is $\none$-uniform. For $i=0$ this is the hypothesis on the input.
+For the step, $D_{r_i}$ and the children of $r_i$ are functions of the order
+pattern of $r_i$, which is independent of those of $f_1,\dots,f_i$; and by
+Theorem~\ref{thm:step}\textup{(i)} for $r_i$, conditionally on the whole
+pattern $D_{r_i}$, the order patterns of $f_{i+1}$ and $r_{i+1}$ are
+independent, $0$-uniform and $\none$-uniform. After these $R$ applications of
+Theorem~\ref{thm:step}\textup{(i)}, the order patterns of $f_1,\dots,f_R$ are
+conditionally independent and $0$-uniform. The subtree of a node is a
+function of its order pattern, so the subtrees of $f_1,\dots,f_R$ are
+conditionally independent, and that of $f_i$ is the partition tree of a
+$0$-uniform array of size $m_{f_i}\ge\beta n$. (Theorem~\ref{thm:tree} is not
+used here: conditioning on all patterns above depth $R$ would reveal the top
+of the subtree of $f_1$.) For large $n$, $\beta n\ge K'$, so by the first
+part each of them has height at least $\gamma''\ln(\beta n)-C_1$ with
+conditional probability at least $q$. Therefore
+\[
+\Prob\bigl(H_n<\gamma''\ln(\beta n)-C_1\bigr)\le\Prob(E^c)+(1-q)^R
+\le\beta_0+(1-q)^R
+\]
+for large $n$. Since $R$ and $\beta_0$ are arbitrary and $\gamma''<\gamma$ is
+arbitrary, the claim follows.
+\end{proof}
+
+\begin{corollary}[height]\label{cor:height}
+$H_n/\ln n\to\gamma$ in probability, for every threshold $\tau\ge3$, where
+$\gamma=\inf_{\theta>1}\theta/(-\ln\rho(\mathbf M(\theta)))=3.3691\ldots$,
+that is $H_n\approx2.3353\,\log_2n$.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:upper}, $\Prob(H_n\ge\gamma'\ln n)\to0$ for every
+$\gamma'>\gamma$, and by Theorem~\ref{thm:lower},
+$\Prob(H_n\ge\gamma''\ln n)\to1$ for every $\gamma''<\gamma$.
+\end{proof}
+
+\begin{corollary}[the depth limit is always reached eventually]\label{cor:fallback}
+For \code{std::sort} on a uniformly random permutation of $n$ distinct keys,
+the probability that the heapsort fallback occurs tends to $1$ as
+$n\to\infty$.
+\end{corollary}
+
+\begin{proof}
+For $\theta\ge1$ the smallest row sum of $\mathbf M(\theta)$ is $2g(\theta)$,
+because $h_1+h_2=2/(\theta+1)\ge2g(\theta)$. So $\rho(\theta)\ge2g(\theta)$,
+and $\gamma$ is at least the textbook constant
+$\inf_{\theta>1}\theta/(-\ln2g(\theta))$. This exceeds $2/\ln2$. First, the
+function $f(\theta)=\ln12-\ln(\theta+2)-\ln(\theta+3)+\tfrac{\theta}{2}\ln2$
+is positive on $[1,\infty)$: $f''(\theta)=(\theta+2)^{-2}+(\theta+3)^{-2}>0$,
+and $f'(\theta)=0$ means $(\ln2)u^2-4u-\tfrac14\ln2=0$ for
+$u=\theta+\tfrac52$, so the minimum of $f$ on $[1,\infty)$ is at
+$\theta_{\min}=\frac{4+\sqrt{16+(\ln2)^2}}{2\ln2}-\frac52=3.3138$, where
+$f(\theta_{\min})=0.1203$. Since $-\ln2g(\theta)>0$ for $\theta>1$, this
+gives $\theta/(-\ln2g(\theta))>2/\ln2$ for every $\theta>1$. Second,
+$\theta/(-\ln2g(\theta))\to\infty$ as $\theta\downarrow1$, where
+$-\ln2g(\theta)\to0$, and as $\theta\to\infty$, where
+$-\ln2g(\theta)=\ln\bigl((\theta+2)(\theta+3)/12\bigr)=O(\ln\theta)$. So the
+infimum is attained at a finite $\theta^*>1$, and it is strictly larger than
+$2/\ln2$. Take
+$\gamma''\in(2/\ln2,\gamma)$. By Theorem~\ref{thm:lower} with $\tau=16$,
+with probability tending to $1$ there is an internal node at depth at least
+$\gamma''\ln n>2\log_2n\ge L$, and then its ancestor at depth $L$ is
+internal.
+\end{proof}
+
+The textbook constant in this proof is Devroye's $c(1)$ \cite{Dev93}. For
+$t=1$, his equation~(1), with his $\lambda(c)$ eliminated, says that
+$F'(\lambda)=0$ and $c=F(\lambda)$, where
+$F(\theta)=\theta/\ln\bigl((\theta+2)(\theta+3)/12\bigr)$. By his Theorem~1 the
+solution with $c>d(1)=\tfrac{12}{7}$ is unique, so $c(1)$ is the minimum of
+$F$, the infimum above. Computed from this, $c(1)=3.1925828$, attained at
+$\theta^*=3.9240817$ (\code{textbook\_constant.py}). Devroye's paper prints
+$3.192570$, in the abstract and in the table of its Section~3; the two values
+differ in the fifth decimal. For textbook median-of-three quicksort the statement of
+Corollary~\ref{cor:fallback} therefore follows from \cite{Dev93} and the
+depth limit of \cite{Mus}. What is new is the constant $\gamma=3.3691$ for
+libstdc++.
+
+\begin{remark}[finite $n$; heuristic]\label{rem:finite}
+The limit is approached slowly, and the following is not proved. In the
+three-type model with $\tau=16$ the mean of the height is matched by
+\[
+\gamma\ln n-\frac{3\gamma}{2\theta^*}\ln\ln n-9.88,\qquad
+\theta^*=3.7917,\quad\frac{3\gamma}{2\theta^*}=1.333,
+\]
+to within $0.16$ at $n=10^4,\dots,10^8$ (Section~\ref{sec:checks}); the
+second term has the form known for one-type branching random walks (for the
+$\ln\ln n$ term of the height of binary search trees see Reed \cite{Ree03}
+and Drmota \cite{Drm03}),
+and the constant is fitted at $n=10^6$. The same formula with the textbook values
+$3.1926$, $\theta^*=3.9241$ and constant $9.43$ fits the textbook model to
+within $0.25$. Extrapolated, the mean height reaches $2\log_2n$ near
+$n\approx10^{13}$ for the three-type model and near $n\approx10^{20}$ for the
+textbook model.
+
+The fallback costs almost nothing on random input. In the model at $n=10^6$
+it occurs in $0.86\%$ of the runs, and then on average $1.6$ subarrays with
+$36$ keys in total are handed to heapsort; the largest seen in $60{,}000$
+runs had $72$ keys. What the mechanism costs is the factor $35/34$ and more
+in comparisons, not the fallback.
+\end{remark}
+
+\paragraph{Other libraries.} The current libc++ and MSVC STL put the pivot in
+its final place and take Tukey's ninther on large subarrays. The following
+is from the sources \cite{LLVM,MSSTL} and the
+installed GCC~13.3; $m$ is the size of the subarray. libc++ and MSVC take
+the median of three on smaller subarrays and sort subarrays below the cutoff
+by insertion sort at once; libstdc++ leaves them to one final insertion pass
+(Section~\ref{sec:cost}). All three fall back to heapsort at the depth
+limit.
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllll}
+library & pivot excluded & pivot rule & depth limit & cutoff\\\hline
+libstdc++ 13 & no & median of 3 & $2\lfloor\log_2n\rfloor$ & $m\le16$, one final pass\\
+libc++ & yes & ninther if $m>128$ & $2\lfloor\log_2n\rfloor$ & $m<24$\\
+MSVC STL & yes, and equal keys & ninther if $m\ge42$ & about $2.26\log_2n$\footnotemark & $m\le32$
+\end{tabular}
+\end{center}
+\footnotetext{The code comment (line 9096) says ``allow 1.5 log2(N)
+divisions''. The budget starts at $n$ and is replaced by
+$(I\gg1)+(I\gg2)$ at each level; it allows $37$, $45$ and $53$ levels at
+$n=10^5$, $10^6$, $10^7$, that is about $2.26\log_2n$.}%
+Consider the ideal model, in which every subarray is uniformly random and
+the children of a node with $m$ keys have exactly $Vm$ and $(1-V)m$ keys,
+where $V$ has the limiting law of the relative rank of the pivot. There the
+height is $(\gamma+o(1))\ln n$ in probability, with
+\[
+\gamma=\inf_{\theta>1}\frac{\theta}{-\ln\mathbb E\bigl[V^\theta+(1-V)^\theta\bigr]}:
+\]
+the upper bound is the first-moment bound in the proof of
+Theorem~\ref{thm:upper}, and the lower bound is \cite[Theorem~2]{Big76}
+with one type. For the median of $2t+1$ samples, $\gamma$ is Devroye's
+$c(t)$ \cite{Dev93}. The ninther has the density
+$36x^3(1-x)^3\bigl(3+4x(1-x)\bigr)
+=\tfrac{27}{35}\,\mathrm{Beta}(4,4)+\tfrac{8}{35}\,\mathrm{Beta}(5,5)$.
+The constants are (\code{ideal\_model\_constants.py}):
+\begin{center}
+\begin{tabular}{lcccc}
+ & uniform pivot & median of 3 & median of 5 & ninther\\\hline
+$\gamma$ (in $\ln n$) & $4.311070$ & $3.192583$ & $2.779643$ & $2.523166$\\
+in $\log_2n$ & $2.988206$ & $2.212930$ & $1.926702$ & $1.748926$
+\end{tabular}
+\end{center}
+With the ninther, and with median of five, the constant is below
+$2/\ln2=2.885$, that is below $2$ in $\log_2n$. So in the ideal model the
+same depth limit $2\lfloor\log_2n\rfloor$ is asymptotically safe: the
+probability that it is reached tends to $0$. This is stated for the ideal
+model only. The real libc++ and MSVC move the sample keys with sorting
+networks, so their subarrays are not uniformly random, and the statement is
+not proved for their code.
+
+The measured mean depth (the largest depth at which the depth
+budget is tested, the root at depth $0$; $200$, $100$ and $20$ random
+permutations at $n=10^5$, $10^6$,
+$10^7$; no fallback occurred) grows per factor $10$ in $n$ as follows. The
+first libc++ row is \code{std::sort} on \code{int} with the default
+comparator, which runs the compiled \code{\_\_sort} with the bitset
+partition; the second is \code{std::sort} with a user comparator.
+\begin{center}
+\begin{tabular}{lccc}
+ & mean depth at $10^5$, $10^6$, $10^7$ & $10^5\to10^6$ & $10^6\to10^7$\\\hline
+libc++, \code{int}, bitset partition & $20.11$, $25.99$, $31.80$ & $5.88$ & $5.81$\\
+libc++, user comparator & $19.98$, $26.04$, $31.75$ & $6.06$ & $5.71$\\
+MSVC STL & $18.27$, $24.00$, $29.85$ & $5.73$ & $5.85$\\
+libstdc++ 13 & $25.84$, $33.17$, $40.35$ & $7.33$ & $7.18$
+\end{tabular}
+\end{center}
+The ideal ninther gives $2.523166\ln10=5.810$ per factor $10$, and the depth
+limit grows by $2\log_210=6.644$. The three ninther rows grow by between
+$5.71$ and $6.06$, on both sides of $5.810$ (the standard errors of these
+differences are $0.10$ to $0.29$) and below $6.644$; libstdc++ grows by more
+than $6.644$.
+
+\section{The cost}\label{sec:cost}
+
+For a node $u$ let $S(u)$ be the sum of the sizes of the internal nodes in
+its subtree, $u$ included, and let $A(m,t)=\mathbb E\,S(u)$ for a node with
+label $(m,t)$; by Theorem~\ref{thm:tree} this depends only on the label. Let
+$S_n=S(\text{root})$ and $\kappa=30/17$.
+
+\begin{lemma}\label{lem:three}
+For each of the split laws of Proposition~\ref{prop:split}:
+\begin{enumerate}
+\item[\textup{(i)}] for $m\ge4$,
+$\bigl|\mathbb E\bigl[\tfrac cm\ln\tfrac cm+\tfrac sm\ln\tfrac sm\bigr]+H\bigr|
+\le\frac{4\ln m+3}{m}$ and $|\mathbb E(c/m)-\mathbb EV|\le 6/m$, where
+$H=\tfrac7{12}$ for \textup{(a)}, \textup{(b)} and $H=\tfrac12$ for
+\textup{(c)};
+\item[\textup{(ii)}] for $m\ge100$,
+$\mathbb E\bigl[(c/m)^{3/4}+(s/m)^{3/4}\bigr]\ge1.06$;
+\item[\textup{(iii)}] for $m\ge30$ and a $p$-uniform input with
+$0\le p\le m-2$,
+$\mathbb E\bigl[\tfrac sm\bigl(w_s(p')+\mathbf 1\{p'=0\}\bigr);\ p'\le s-2\bigr]
+\le 340/\sqrt m$, with the deviation weights $w_s$ defined before
+Theorem~\ref{thm:upper}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $\psi(x)=-x\ln x$ on $[0,1]$, so $0\le\psi\le1/e$, and
+$\tfrac cm\ln\tfrac cm+\tfrac sm\ln\tfrac sm=-\psi(\tfrac cm)-\psi(\tfrac sm)$.
+First, $\mathbb E[\psi(V)+\psi(1-V)]=H$: the densities of $V$ and $1-V$ add
+up to $12x(1-x)$ for (a), (b) and to $2$ for (c), and
+$12\int_0^1(x^2-x^3)(-\ln x)\,dx=12(\tfrac19-\tfrac1{16})=\tfrac7{12}$,
+$2\int_0^1x(-\ln x)\,dx=\tfrac12$. Second, $|\psi(x)-\psi(y)|\le\psi(d)$ for
+$d=|x-y|\le\tfrac12$: $\psi$ is concave, so $\psi(x+d)-\psi(x)$ decreases in
+$x\in[0,1-d]$ and lies between $-\psi(1-d)$ and $\psi(d)$; and
+$\psi(d)-\psi(1-d)$ is concave on $[0,\tfrac12]$ and vanishes at $0$ and
+$\tfrac12$, so $\psi(1-d)\le\psi(d)$. Now use the coupling of
+Lemma~\ref{lem:coupling}. On its good event $c=\lceil kV\rceil$ with
+$k\in\{m-1,m\}$, so $c/m-V$ lies in $[-V/m,1/m)$ and $|c/m-V|\le1/m\le\tfrac14$.
+Since $\psi$ increases on $[0,1/e]$, $|\psi(\tfrac cm)-\psi(V)|$ and
+$|\psi(\tfrac sm)-\psi(1-V)|$ are then at most $\psi(\tfrac1m)=\tfrac{\ln m}m$.
+On the bad event, of probability at most $4/m$, both
+$\psi(\tfrac cm)+\psi(\tfrac sm)$ and $\psi(V)+\psi(1-V)$ lie in $[0,2/e]$.
+So the left side of the first bound is at most
+$(2\ln m+8/e)/m\le(4\ln m+3)/m$, as $8/e<3$. The second bound is
+Lemma~\ref{lem:coupling} with $\theta=1$.
+
+(ii) $x^{3/4}+(1-x)^{3/4}\ge1$ on $[0,1]$ and $\ge1.159$ on
+$[\tfrac14,\tfrac34]$. By the coupling,
+$\Prob(c/m\in[\tfrac14,\tfrac34])\ge\Prob(V\in[0.27,0.73])-0.04\ge0.4$ for
+both limit laws.
+
+(iii) Let $X=\bigl(w_s(p')+\mathbf 1\{p'=0\}\bigr)\mathbf 1\{p'\le s-2\}$, so
+$X\le2$. Since $s=\sum_{k\ge1}\mathbf 1\{s\ge k\}$,
+$\mathbb E[\tfrac smX]=\tfrac1m\sum_{k=1}^{m}\mathbb E[X;s\ge k]$. For
+$k\ge30$, $\mathbb E[X;s\ge k]\le2\bigl(\tfrac{42}{k-2}+\tfrac{69}{\sqrt k}\bigr)$
+by Corollary~\ref{cor:hazard} and Lemma~\ref{lem:middle}. Summing gives at
+most $(58+84\ln m+276\sqrt m)/m$.
+\end{proof}
+
+\begin{theorem}[cost]\label{thm:cost}
+There is a constant $C$ such that $|A(m,t)-\kappa\,m\ln m|\le Cm$ for every
+label $(m,t)$. In particular
+\[
+\mathbb E\,S_n=\tfrac{30}{17}\,n\ln n+O(n).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $(\beta_{\mathsf F},\beta_{\mathsf E},\beta_{\mathsf I})
+=(\tfrac1{17},\tfrac4{17},0)$. With $H_{\mathsf F}=H_{\mathsf I}=\tfrac7{12}$,
+$H_{\mathsf E}=\tfrac12$ and $P=\mathbf M(1)$ these numbers solve
+\begin{equation}\label{eq:beta}
+\beta_T=1-\kappa H_T+\sum_{T'}P_{TT'}\beta_{T'}\qquad(T=\mathsf F,\mathsf E,\mathsf I);
+\end{equation}
+the system is solvable exactly because $\kappa=1/\sum_T\pi_TH_T$. For a label
+put $b(m,\none)=0$, $b(m,0)=\beta_{\mathsf F}$ for $m\ge2$,
+$b(m,m-1)=\beta_{\mathsf E}$ (so $b(1,0)=\beta_{\mathsf E}$: a node with one
+key has its maximum at its last index), and for $1\le t\le m-2$ let
+$b^{\pm}(m,t)=\pm w_m(t)$, with the deviation weights $w_m$ defined before
+Theorem~\ref{thm:upper}; for the other types $b^{\pm}=b$. This changes no
+equation below: a left child has $c\ge2$ keys (Lemma~\ref{lem:correct}), so
+it always has $b=\beta_{\mathsf F}$, and a right child with one key lies in
+the event $\{p'=s-1\}$, on which the proof already uses
+$b^{\pm}=\beta_{\mathsf E}$. For
+constants $D,G>0$ define
+\[
+U^{\pm}(m,t)=\kappa\,m\ln m+m\bigl(b^{\pm}(m,t)\pm G\bigr)\mp D\,m^{3/4}.
+\]
+
+\emph{One step.} Let $m\ge100$. Since $c+s=m$,
+$c\ln c+s\ln s=m\ln m+m\bigl[\tfrac cm\ln\tfrac cm+\tfrac sm\ln\tfrac sm\bigr]$,
+and the terms with $G$ cancel. Hence
+\begin{multline*}
+m+\mathbb E\bigl[U^{\pm}(\text{left})+U^{\pm}(\text{right})\bigr]-U^{\pm}(m,t)\\
+=m\,\Delta^{\pm}(m,t)\mp D\,m^{3/4}\Bigl(\mathbb E\bigl[(\tfrac cm)^{3/4}+(\tfrac sm)^{3/4}\bigr]-1\Bigr),
+\end{multline*}
+where, with $\widehat H=-\mathbb E[\tfrac cm\ln\tfrac cm+\tfrac sm\ln\tfrac sm]$,
+\[
+\Delta^{\pm}(m,t)=1-\kappa\widehat H+\beta_{\mathsf F}\,\mathbb E\tfrac cm
++\mathbb E\bigl[\tfrac sm\,b^{\pm}(\text{right})\bigr]-b^{\pm}(m,t).
+\]
+We claim $\Delta^{+}\le C_3/\sqrt m$ and $\Delta^{-}\ge-C_3/\sqrt m$ for a
+constant $C_3$. For the types $\none$ and $m-1$ the right child has type
+$\none$, respectively its last index, and \eqref{eq:beta} with
+Lemma~\ref{lem:three}(i) gives $|\Delta^{\pm}|\le C_3\ln m/m$. Let
+$0\le t\le m-2$. The right child has $b^{\pm}=\beta_{\mathsf E}$ on
+$\{p'=s-1\}$, and otherwise
+$-w_s(p')\le b^{-}\le b^{+}\le w_s(p')+\mathbf 1\{p'=0\}$. By
+Lemma~\ref{lem:three}(iii),
+\[
+\mathbb E\bigl[\tfrac sm\,b^{\pm}(\text{right})\bigr]
+=\beta_{\mathsf E}\,\mathbb E\bigl[\tfrac sm;\ p'=s-1\bigr]+r^{\pm},\qquad
+|r^{\pm}|\le\frac{340}{\sqrt m}.
+\]
+\begin{itemize}
+\item $t=0$: $\{p'=s-1\}$ has probability $\tfrac12$ and is independent of
+$c$, so the main term is $\tfrac12\beta_{\mathsf E}\mathbb E\tfrac sm$, and
+\eqref{eq:beta} for $T=\mathsf F$ gives $|\Delta^{\pm}|\le C_3/\sqrt m$.
+\item $2\le t\le m-2$, $t\ne M$: the split is (b) and
+$0\le\mathbb E[\tfrac sm;p'=s-1]\le w_m(t)$. By \eqref{eq:beta} for
+$T=\mathsf I$,
+$\Delta^{+}\le(\beta_{\mathsf E}-1)w_m(t)+C_3/\sqrt m$ and
+$\Delta^{-}\ge w_m(t)-C_3/\sqrt m$.
+\item $t\in\{1,M\}$: the split is (c), $w_m(t)=1$, and
+$1-\kappa H_{\mathsf E}+\tfrac23\beta_{\mathsf F}=\tfrac8{51}$. So
+$\Delta^{+}\le\tfrac8{51}+\tfrac13\beta_{\mathsf E}-1+C_3/\sqrt m$ and
+$\Delta^{-}\ge\tfrac8{51}+1-C_3/\sqrt m$.
+\end{itemize}
+Since $\beta_{\mathsf E}<1$, the claim holds in all cases. With
+Lemma~\ref{lem:three}(ii) and $D=C_3/0.06$ we get, for all $m\ge100$,
+\[
+m+\mathbb E\bigl[U^{+}(\text{left})+U^{+}(\text{right})\bigr]\le U^{+}(m,t),
+\qquad
+m+\mathbb E\bigl[U^{-}(\text{left})+U^{-}(\text{right})\bigr]\ge U^{-}(m,t).
+\]
+
+\emph{Induction.} $A(m,t)=m+\mathbb E[A(\text{left})+A(\text{right})]$ for
+internal nodes and $A=0$ for leaves. Also $0\le A(m,t)\le m^2$, by induction
+on $m$: for an internal node $c,s\ge1$ and $c+s=m$, so $cs\ge m-1$ and
+$m+c^2+s^2=m^2+m-2cs\le m^2-m+2\le m^2$. Let $m_0=\max(100,\tau+1)$ and choose
+$G$ so large that $U^{-}(m,t)\le0$ and $U^{+}(m,t)\ge m^2$ for all $m<m_0$,
+finitely many sizes. Then $U^{-}\le A\le U^{+}$ for $m<m_0$. A node with
+$m\ge m_0$ keys is internal and has $m\ge100$, so the two inequalities above
+apply to it, and by induction on $m$ we get $U^{-}\le A\le U^{+}$ for all
+$m$. This is the claim with $C=G+1+D$.
+\end{proof}
+
+\begin{corollary}[comparisons]\label{cor:cmp}
+Run without the depth limit, \code{std::sort} makes
+$\tfrac{30}{17}\,n\ln n+O(n)=1.2232\,n\log_2n+O(n)$ comparisons on average on
+a uniformly random permutation of $n$ distinct keys. The variant that swaps
+the pivot to its final place makes $\tfrac{12}{7}\,n\ln n+O(n)$. The ratio
+of the leading terms is $35/34$. By Proposition~\ref{prop:depth}, both
+statements also hold with the depth limit, that is, for \code{std::sort} as
+it runs.
+\end{corollary}
+
+\begin{proof}
+A partition step on $m$ keys makes $m+1$ comparisons in S2 (the pointer $i$
+tests the positions $1,\dots,c$ once each and $j$ the positions
+$m-1,\dots,c-1$) and $2$ or $3$ in S1. Every key is a pivot at most once: a
+pivot becomes the maximum of its left child, and so of every later subarray
+that contains it, since these are subarrays of that left child; and the
+maximum of a subarray is never the median of its samples. So there are at
+most $n$ internal nodes. The final insertion pass,
+\code{\_\_final\_insertion\_sort}, makes $n+\mathrm{Inv}+e$ comparisons with
+$-121\le e\le14$, where $\mathrm{Inv}$ is the number of inversions of the
+array before the pass, here the inversions inside the leaves. Indeed, for
+$i\ge16$ the insertion of the key at index $i$ costs one comparison more than
+the number of larger keys before it, because the smallest key is among the
+first $16$ and stops the unguarded scan; on the first $16$ keys
+\code{\_\_insertion\_sort} first compares with the key at index $0$, which
+saves $i$ comparisons when the key at index $i$ is the smallest so far and
+costs one more otherwise, and index $0$ costs nothing. A leaf has at most
+$16$ keys, so $\mathrm{Inv}\le7.5\,n$ and the pass makes at most
+$8.5\,n+O(1)$ comparisons. So the number of comparisons is $S_n+O(n)$. For
+the variant the subarrays stay uniformly random, and the statement is the
+classical one for median-of-three quicksort.
+\end{proof}
+
+\begin{proposition}[the depth limit]\label{prop:depth}
+Let $X_n$ be the number of comparisons that \code{std::sort} makes on a
+uniformly random permutation of $n$ distinct keys, with its depth limit
+$L=2\lfloor\log_2n\rfloor$ and the heapsort fallback, and let $X_n^\infty$ be
+the number made by the same code without the depth limit, as in
+Corollary~\ref{cor:cmp}. Then $\mathbb E|X_n-X_n^\infty|=o(n)$; in particular
+$\mathbb EX_n=\tfrac{30}{17}\,n\ln n+O(n)$. The same holds for the variant
+that swaps the pivot to its final place, with
+$\mathbb EX_n=\tfrac{12}{7}\,n\ln n+O(n)$.
+\end{proposition}
+
+\begin{proof}
+Here $\tau=16$, and $n$ is so large that $L\ge K$ for the $K$ chosen below.
+
+\emph{The two runs.} \code{\_\_introsort\_loop} handles a subarray at depth
+$d$ with the counter $L-d$. If the subarray has more than $16$ keys, it
+applies the step when $d<L$, and when $d=L$ it calls
+\code{std::\_\_partial\_sort} on the whole subarray, which is a heapsort.
+Heapsort permutes only the keys of its subarray. So at depths $<L$ the two
+runs apply the same steps to the same subarrays, and the subarrays handed to
+heapsort are the internal nodes of the partition tree at depth $L$; let
+$\mathcal H$ be the set of these nodes. Both runs end with
+\code{\_\_final\_insertion\_sort} on the whole array. Hence
+\[
+|X_n-X_n^\infty|\le\sum_{u\in\mathcal H}\bigl(Y_{\mathrm h}(u)+Y_{\mathrm p}(u)\bigr)
++|Y_{\mathrm i}-Y_{\mathrm i}^\infty|,
+\]
+where $Y_{\mathrm h}(u)$ is the number of comparisons of heapsort on $u$,
+$Y_{\mathrm p}(u)$ the number made by the steps in the subtree of $u$ in the
+run without the limit, and $Y_{\mathrm i}$, $Y_{\mathrm i}^\infty$ the numbers
+made by the final insertion pass in the two runs.
+
+\emph{Heapsort.} In GCC~13.3 the functions \code{\_\_partial\_sort} and
+\code{\_\_heap\_select} are in \code{bits/stl\_algo.h}, and the heap
+routines that they call are in \code{bits/stl\_heap.h}. On the whole
+subarray, \code{\_\_partial\_sort} calls \code{\_\_heap\_select}, which
+builds the heap with \code{\_\_make\_heap} and then runs a selection loop
+that is empty here; then it calls \code{\_\_sort\_heap}, each of whose
+calls of \code{\_\_pop\_heap} calls \code{\_\_adjust\_heap} once. Both \code{\_\_make\_heap} and
+\code{\_\_sort\_heap} consist of calls of
+\code{\_\_adjust\_heap} on a heap of length $\ell\le m$. Such a call moves a
+hole down $r\le\lfloor\log_2\ell\rfloor$ levels, with at most one comparison
+per level, and then \code{\_\_push\_heap} moves the value back up $s\le r$
+levels. The loop of \code{\_\_push\_heap} makes one comparison for each of
+the $s$ levels and, if $s<r$, one more that fails; so it makes at most
+$\min(s+1,r)\le r$ comparisons. Each call of \code{\_\_adjust\_heap} therefore
+makes at most $2r\le2\lfloor\log_2\ell\rfloor$ comparisons.
+\code{\_\_make\_heap} makes $\lfloor m/2\rfloor$ such calls and
+\code{\_\_sort\_heap} makes $m-1$. So $Y_{\mathrm h}(u)\le3m_u\log_2m_u$.
+
+\emph{The subtree without the limit.} A step on $m$ keys makes at most $m+4$
+comparisons, and the subtree of $u$ has at most $m_u$ internal nodes (proof
+of Corollary~\ref{cor:cmp}); so $Y_{\mathrm p}(u)\le S(u)+4m_u$. The set
+$\mathcal H$ and the labels of its nodes are $\mathcal G_L$-measurable, and
+given $\mathcal G_L$ the subtree of $u\in\mathcal H$ has the law of the
+partition tree of a $t_u$-uniform array of size $m_u$
+(Theorem~\ref{thm:tree}). So
+$\mathbb E[S(u)\mid\mathcal G_L]=A(m_u,t_u)\le\kappa\,m_u\ln m_u+Cm_u$ by
+Theorem~\ref{thm:cost}.
+
+\emph{The insertion pass.} By the proof of Corollary~\ref{cor:cmp},
+$Y_{\mathrm i}=n+\mathrm{Inv}+e$ with $-121\le e\le14$, where $\mathrm{Inv}$ is
+the number of inversions of the array before the pass; this holds in both
+runs, since in both the smallest key is among the first $16$. The smallest
+key is never a pivot, so it goes to the left child at every step. In the run
+without the limit it therefore lies in the leftmost leaf, which starts at
+index $0$ and has at most $16$ keys. In the run with the limit the leftmost
+block is either this leaf or a node of $\mathcal H$; in the second case
+heapsort sorts the whole block and puts the smallest key at index $0$. In both runs
+that array is a sequence of blocks, every key of a block being smaller than
+every key of a later block, so all inversions lie inside blocks. The two
+arrays differ only on the subarrays in $\mathcal H$, which are sorted in one
+run and consist of leaves of at most $16$ keys in the other. So
+$|Y_{\mathrm i}-Y_{\mathrm i}^\infty|\le7.5\sum_{u\in\mathcal H}m_u+135$.
+
+\emph{Adding up.} Since $m_u\le n$,
+\[
+\mathbb E|X_n-X_n^\infty|\le\bigl(3\log_2n+\kappa\ln n+C+11.5\bigr)\,
+\mathbb E\sum_{u\in\mathcal H}m_u+135.
+\]
+
+\emph{The keys handed to heapsort.} A child has at most $m-1$ keys
+(Lemma~\ref{lem:correct}), so a node of $\mathcal H$, which has at least $17$
+keys, has an ancestor at depth $L-K$ with at least $K+17$ keys. The nodes of
+$\mathcal H$ below one such ancestor $w$ are disjoint subarrays of $w$. Fix
+$\theta>1$ and $\delta>0$ with $\rho(\theta)+\delta<1$, and take $K$, $\Phi\ge1$
+and $Z_d$ from the proof of Theorem~\ref{thm:upper}. Since
+$m_w\le K^{1-\theta}m_w^{\theta}\Phi(\lambda_w)$ for $m_w\ge K$, the bound on
+$\mathbb EZ_d$ there gives
+\[
+\mathbb E\sum_{u\in\mathcal H}m_u\le K^{1-\theta}\,\mathbb EZ_{L-K}
+\le K^{1-\theta}v_{\mathsf I}\bigl(\rho(\theta)+\delta\bigr)^{L-K}n^{\theta}
+=O\bigl(n^{\theta+\frac{2}{\ln2}\ln(\rho(\theta)+\delta)}\bigr),
+\]
+because $L\ge2\log_2n-2$. At $\theta=2.953$,
+$\theta+\tfrac{2}{\ln2}\ln\rho(\theta)=0.481$ (Remark~\ref{rem:depth}), so for
+small $\delta$ the exponent is below $0.485$ and
+$\mathbb E|X_n-X_n^\infty|=O(n^{0.485}\ln n)=o(n)$. With
+Corollary~\ref{cor:cmp} this gives $\mathbb EX_n$.
+
+\emph{The variant.} The same argument applies, with three changes. First,
+let $\mathcal G'_d$ be the $\sigma$-field generated by the patterns $D_u$ of
+the steps of the variant at depths $<d$. Conditionally on $\mathcal G'_d$, the
+subarrays at depth $d$ are independent and uniformly random. This follows by
+induction on $d$ as in the proof of Theorem~\ref{thm:tree}, from the last
+sentence of Theorem~\ref{thm:step}: given the whole pattern $D_u$, the two
+parts produced by the step at $u$ are independent, the right part is
+$\none$-uniform, and the left part is the pivot at index $0$ followed by the
+smaller keys in uniform order. The swap of the pivot from index $0$ to index
+$c-1$, with $c=c(D_u)$ fixed by $D_u$, rearranges the left part by a fixed
+permutation of positions, so the left child $A[0..c-2]$ is uniformly random
+too, and independent of the right child. So, as in
+Theorem~\ref{thm:tree}, the partition tree of the variant is a branching
+Markov chain on sizes, and given $\mathcal G'_L$ the subtree of a node of
+$\mathcal H$ with $m$ keys has the law of the partition tree of a uniformly
+random array of size $m$. Second, the expected number of comparisons made by
+the steps in the subtree of a node with $m$ keys is at most
+$b(m)=\tfrac{12}{7}m\ln m+O(m)$ (Appendix~\ref{app:variant}). Third, in place of
+Theorem~\ref{thm:upper}, let $Z'_d$ be the sum of $m_u^{\theta}$ over the nodes
+$u$ at depth $d$ with $m_u\ge K$. The children of a node with $m$ keys have
+$c-1$ and $m-c$ keys, where $c$ has the law (a), so by
+Lemma~\ref{lem:coupling} the expected sum of $(m_v/m)^{\theta}$ over the
+children $v$ is at most
+$\mathbb E(c/m)^{\theta}+\mathbb E(s/m)^{\theta}\le2g(\theta)+(4\theta+8)/m$.
+Hence $\mathbb EZ'_d\le(2g(\theta)+\delta)^dn^{\theta}$ once $K\ge30$ and
+$(4\theta+8)/K\le\delta$. For $\theta>1$ we have
+$2g(\theta)=12/((\theta+2)(\theta+3))<1$, so $2g(\theta)+\delta<1$ for small
+$\delta>0$; this is needed, as before, to replace $L-K$ by the smaller
+$2\log_2n-2-K$ in the exponent of $2g(\theta)+\delta$. The exponent becomes
+$\theta+\tfrac{2}{\ln2}\ln(2g(\theta)+\delta)$, which tends to $0.347$ as
+$\delta\to0$ at $\theta=3.3138$ (Remark~\ref{rem:depth}).
+\end{proof}
+
+\begin{remark}[the depth limit]\label{rem:depth}
+The exponents in this proof, for \code{std::sort} and for the variant, are
+\[
+\min_{\theta>1}\Bigl(\theta+\frac{2}{\ln2}\ln\rho(\theta)\Bigr)=0.481
+\ \text{ at }\theta=2.953,\qquad
+\min_{\theta>1}\Bigl(\theta+\frac{2}{\ln2}\ln2g(\theta)\Bigr)=0.347
+\ \text{ at }\theta=3.3138
+\]
+(script \code{depth\_limit\_exponent.py}). The first minimum is attained:
+$\theta+\tfrac{2}{\ln2}\ln\rho(\theta)$ is continuous on $[1,\infty)$, equals
+$1$ at $\theta=1$, tends to infinity as $\theta\to\infty$ because
+$\rho(\theta)\ge2g(\theta)$ (proof of Corollary~\ref{cor:fallback}), and is
+$0.481$ at $\theta=2.953$. The second is $\tfrac{2}{\ln2}$
+times the minimum
+$0.1203$ of the function $f$ in the proof of Corollary~\ref{cor:fallback},
+since $\theta+\tfrac{2}{\ln2}\ln2g(\theta)=\tfrac{2}{\ln2}f(\theta)$. Both are
+below $1$, which is all the proof needs. So in expectation $O(n^{0.49})$
+keys are handed to heapsort, and the fallback changes the expected number of
+comparisons by $O(n^{0.49})$.
+\end{remark}
+
+\paragraph{Linear terms and the measured ratio.}
+For the variant the expected number of comparisons satisfies an exact
+recurrence, because its subarrays are uniformly random: with
+$b(m)=m(m-1)/4$ for $m\le16$ (the expected number of inversions) and
+\[
+b(m)=m+1+\tfrac83+\sum_{r}\frac{(r-1)(m-r)}{\binom m3}\bigl(b(r-1)+b(m-r)\bigr)
+\qquad(m>16),
+\]
+the expectation is $b(n)+n+O(1)$ without the depth limit; with it, the
+expectation changes by $o(n)$ (Proposition~\ref{prop:depth}). The analogous recurrence for the three-type
+model uses the three split laws, $2$ comparisons in S1 for type $\mathsf E$,
+and the expected inversions $(m-1)+\tfrac{(m-1)(m-2)}4$,
+$\tfrac{(m-1)(m-2)}4$ and $\tfrac{m(m-1)}4$ for leaves of type $\mathsf F$,
+$\mathsf E$ and $\mathsf I$. Both can be evaluated in time $O(n)$
+(\code{rec.cpp}). Numerically
+\[
+\text{variant: }\tfrac{12}{7}n\ln n-0.6883\,n,\qquad
+\text{three-type model: }\tfrac{30}{17}n\ln n-0.2851\,n .
+\]
+For the three-type model, $-0.2851$ is a numerical value: the recurrence
+gives $\bigl(\text{expectation}-\tfrac{30}{17}n\ln n\bigr)/n=-0.28501$,
+$-0.28506$, $-0.28508$ at $n=10^5$, $3.16\cdot10^5$, $10^6$, and $-0.2851$ is
+the value at $n=10^6$. That this quantity has a limit, without oscillation,
+is not proved. For the variant this constant agrees with Sedgewick's general solution
+\cite[eq.~(9)]{Sed77}: with $m+1$ comparisons per partitioning stage,
+$\tfrac83$ more for the median, the inversions in the leaves and one
+comparison per key in the insertion pass, it gives the linear term
+$\bigl(\tfrac{12}{7}\gamma_{\mathrm E}-\tfrac{35974021}{21441420}\bigr)n
+=-0.68827\,n$, where $\gamma_{\mathrm E}$ is Euler's constant. The $C_N$
+printed in \cite[Section~3.2]{Sed77} corresponds to $N-1$ comparisons per
+stage, and an exact evaluation of the recurrence up to $n=10^6$ agrees with
+the closed form to rounding error. Appendix~\ref{app:variant}
+derives the closed form from \cite[eq.~(9)]{Sed77}. Analysing a library
+quicksort to its linear term has precedents in Bentley and McIlroy
+\cite{BM93} and Durand \cite{Dur03}; for median of three with a cutoff see
+also Chern and Hwang \cite{CH01}.
+For the sum of the sizes alone the two linear terms almost coincide
+($-4.3422\,n$ and $-4.3395\,n$); the difference comes from the terms per node
+and from the leaves. Comparisons divided by $n$, with standard errors of the
+last digits in parentheses:
+\begin{center}
+\begin{tabular}{lcccccc}
+ & \multicolumn{2}{c}{\code{std::sort}} & \multicolumn{2}{c}{variant} & \multicolumn{2}{c}{ratio}\\
+$n$ & measured & model & measured & recurrence & measured & model\\\hline
+$10^4$ & $15.9793(18)$ & $15.9691$ & $15.1037(17)$ & $15.1023$ & $1.0580$ & $1.0574$\\
+$10^5$ & $20.0395(46)$ & $20.0319$ & $19.0516(44)$ & $19.0484$ & $1.0519$ & $1.0516$\\
+$10^6$ & $24.125(14)$ & $24.0952$ & $23.004(13)$ & $22.9955$ & $1.0487$ & $1.0478$
+\end{tabular}
+\end{center}
+($40{,}000$, $6{,}000$ and $700$ random inputs; \code{cmpstat.cpp}.) The
+recurrence for the variant agrees with the measurements. The three-type model
+is low by about $0.01\,n$: the measured linear term of \code{std::sort} is
+$-0.274(2)$ at $n=10^4$ and $-0.277(5)$ at $10^5$. So the ratio is
+\[
+\frac{\tfrac{30}{17}\ln n-0.28}{\tfrac{12}{7}\ln n-0.69}
+=\frac{35}{34}\Bigl(1+\frac{0.24}{\ln n}+\dots\Bigr),
+\]
+which is $1.048$ at $n=10^6$ and tends to $35/34=1.029$ only logarithmically.
+The right side is the expansion to first order in $1/\ln n$; it gives
+$1.0562$, $1.0509$, $1.0473$ at $n=10^4$, $10^5$, $10^6$. The fraction on
+the left gives $1.0579$, $1.0520$, $1.0481$, and it is the fraction that
+matches the measured ratios $1.0580$, $1.0519$, $1.0487$.
+
+\section{What is not proved}\label{sec:open}
+
+\paragraph{The linear term of the cost.}
+Theorem~\ref{thm:cost} gives the leading term. The linear term of the true
+algorithm has not been derived: the three-type model gives $-0.2851\,n$ and
+the measurements about $-0.275\,n$. The difference presumably comes from the
+deviations of Section~\ref{sec:landing} and from the position of the maximum in small
+leaves, which the model ignores. The variant's constant has the closed form
+given in Section~\ref{sec:cost}; for the three-type model no closed form has
+been worked out. Nor is it proved that the model's linear term exists: its
+value $-0.2851$ is the recurrence evaluated at $n=10^6$, and that
+$\bigl(\text{expectation}-\tfrac{30}{17}n\ln n\bigr)/n$ converges without
+oscillation has not been shown.
+
+\paragraph{The second term of the height.} Corollary~\ref{cor:height} gives
+$H_n=(\gamma+o(1))\ln n$ only. The term
+$-\tfrac{3\gamma}{2\theta^*}\ln\ln n$ of Remark~\ref{rem:finite} has the form
+known for one-type branching random walks (for binary search trees see Reed
+\cite{Ree03} and Drmota \cite{Drm03}), and the constant $-9.88$ is fitted
+at $n=10^6$; neither is proved for the partition tree.
+
+\paragraph{Limit laws.} Only expectations of the cost are treated, and the
+height only to first order in probability. Limit laws for recursive costs
+of this kind are proved by the contraction method; for a general limit
+theorem see Neininger and R\"uschendorf \cite{NR04}. Whether it applies to
+the multitype partition tree has not been checked.
+
+\paragraph{Equal keys.} Everything above assumes distinct keys.
+
+\paragraph{Sources not yet read.} The exercises of Knuth's Section~5.2.2 and
+Hennequin's thesis were not searched. Of
+\cite{MR01,KS06,AWFS17,Dur03,BM93,CH01,Drm03,NR04,BD06} only the
+bibliographic records, and the abstracts where Crossref or the publisher
+gives one, were read; what is said about them above has not been checked
+against the full texts.
+
+\section{Checks}\label{sec:checks}
+
+\begin{itemize}
+\item \emph{This note.} Theorem~\ref{thm:step} (uniform product law inside
+every class $c$, respectively $(c,p')$), Proposition~\ref{prop:split},
+Proposition~\ref{prop:end} and the independence of $c$ for $p=0$ were
+checked by enumerating all inputs for $m=4,\dots,9$ (\code{verify.py}). The
+landing rule of Lemma~\ref{lem:landing} was checked on all $194{,}328$ inputs
+with a moved maximum for $m=7,8,9$, the Stirling bounds for $a<400$, and
+Lemma~\ref{lem:local} on $33{,}063$ random parameter triples with $N\le600$,
+where the largest ratio of the two sides was $0.21$ (\code{check\_mid.py}).
+\item \emph{One-step kernel.} Exhaustive enumeration for $m=4,\dots,12$
+($1{,}045{,}912{,}608$ partition calls): uniformity for $m\le 9$, the law of
+$c$ in all $81$ cases $(m,p)$, and the transition probabilities of
+Proposition~\ref{prop:end}, which were found there as closed forms fitted to
+the counts.
+\item \emph{Partition tree.} For $n=8,\dots,12$ and $\tau=3$, the joint law of
+(largest depth of an internal node, sum of the sizes of the internal nodes)
+over all $n!$ inputs equals the law computed from the one-step kernel under
+Theorem~\ref{thm:tree}, as integer counts, in all $102$ cells.
+\item \emph{Model against real code}, frequency of the
+heapsort fallback:
+\begin{center}
+\begin{tabular}{lcc}
+$n$ & real \code{std::sort} & three-type model\\\hline
+$10^4$ & $150/1{,}548{,}384$ & $1444/15{,}483{,}840$\\
+$10^6$ & $430/48{,}960$ & $4161/489{,}600$\\
+$2^{20}-1$ & $436/41{,}580$ & $4358/415{,}800$
+\end{tabular}
+\end{center}
+The textbook model gives $93/146{,}880$ at $n=10^6$.
+\item \emph{Landing of the maximum} (\code{hazard.cpp}; the real step on
+$p$-uniform arrays; $2\cdot10^6$, $6\cdot10^5$ and $2\cdot10^5$ inputs for
+$m=10^3$, $4\cdot10^3$, $1.6\cdot10^4$). All columns are restricted to
+$p'\le s-2$ and $s\ge17$ and multiplied by $m$; ``hazard'' is the mean of
+$h_s(p')$. The three numbers in each cell are for the three sizes. The
+equivalence of Lemma~\ref{lem:landing} held in all $12{,}000$ tests per row.
+\begin{center}
+\begin{tabular}{lcccc}
+$p$ & $\Prob(p'\le1)$ & $\Prob(p'=\lfloor s/2\rfloor)$ & hazard & $\max_y\Prob(p'=y)$\\\hline
+$0$ & $2.0,\ 2.2,\ 1.9$ & $0.9,\ 1.1,\ 1.3$ & $2.2,\ 2.2,\ 1.8$ & $4.2,\ 6.0,\ 9.9$\\
+$m/4$ & $3.0,\ 3.0,\ 3.4$ & $3.2,\ 3.0,\ 2.6$ & $3.0,\ 3.0,\ 3.3$ & $8.7,\ 12.7,\ 19.8$\\
+$M$ & $4.0,\ 4.1,\ 4.2$ & $17.5,\ 37.0,\ 64.6$ & $6.4,\ 6.8,\ 7.2$ & $13.8,\ 19.3,\ 28.4$\\
+$3m/4$ & $9.3,\ 8.4,\ 9.2$ & $3.0,\ 3.1,\ 2.6$ & $10.1,\ 8.9,\ 9.1$ & $11.0,\ 15.4,\ 22.9$\\
+$m-2\lfloor\sqrt m\rfloor$ & $9.4,\ 9.4,\ 8.6$ & $1.3,\ 0.8,\ 0.5$ & $6.4,\ 6.3,\ 5.6$ & $5.9,\ 6.0,\ 5.6$
+\end{tabular}
+\end{center}
+So the hazard is of order $1/m$ for every parent tried, with a constant up to
+about $10$, while single positions carry more than that. The maximiser of the
+last column is at $y/m=0.244$ for $p=m/4$ (prediction $0.25$) and at $0.083$
+for $p=0$ (prediction $(1-\sqrt{1/2})^2=0.086$).
+\item \emph{Mean height against the formula of Remark~\ref{rem:finite}}
+(three-type and textbook models, $\tau=16$; $20{,}000$ runs for
+$n\le10^5$, $3{,}000$ at $10^6$, $600$ at $10^7$, $120$ at $10^8$):
+\begin{center}
+\begin{tabular}{lccccc}
+$n$ & $10^4$ & $10^5$ & $10^6$ & $10^7$ & $10^8$\\\hline
+three-type, simulated & $18.35$ & $25.73$ & $33.17$ & $40.78$ & $48.19$\\
+three-type, formula & $18.19$ & $25.65$ & $33.17$ & $40.72$ & $48.30$\\
+textbook, simulated & $17.40$ & $24.40$ & $31.48$ & $38.63$ & $45.58$\\
+textbook, formula & $17.27$ & $24.35$ & $31.47$ & $38.64$ & $45.83$
+\end{tabular}
+\end{center}
+The simulated values are from \code{height\_model.cpp}; the keys handed to
+heapsort were counted with \code{fb.cpp}.
+\end{itemize}
+
+\appendix
+
+\section{The linear term of the variant}\label{app:variant}
+
+The subarrays of the variant are uniformly random (proof of
+Proposition~\ref{prop:depth}), and the pivot of a subarray with $N$ keys has
+rank $k$ with probability $(N-k)(k-1)/\binom N3$. So the expected values of
+additive costs satisfy Sedgewick's recurrence \cite[p.~337]{Sed77}
+\[
+F_N=f_N+\sum_{1\le k\le N}\frac{(N-k)(k-1)}{\binom N3}\bigl(F_{k-1}+F_{N-k}\bigr)
+\qquad(N>\tau),
+\]
+with given values $F_N$ for $N\le\tau$; his cutoff $M$ is our $\tau=16$. The
+recurrence for $b$ in Section~\ref{sec:cost} is of this form, with
+$f_N=N+1+\tfrac83$ and $F_N=N(N-1)/4$ for $N\le\tau$. Here $N+1$ is the
+number of comparisons of S2 (proof of Corollary~\ref{cor:cmp}), and
+$\tfrac83$ is the mean number of comparisons of S1, made by
+\code{std::\_\_move\_median\_to\_first} (GCC~13.3, \code{bits/stl\_algo.h}):
+of the $6$ equally likely orders of the three samples it uses $2$
+comparisons in $2$, those in which $A[m-1]$ is the largest sample, and $3$
+in the other $4$, and $(2\cdot2+4\cdot3)/6=\tfrac83$. The solution is linear
+in $f$ and in the initial values, so
+\[
+b(N)=C_N+\tfrac83A_N+E_N,
+\]
+where $C_N$, $A_N$, $E_N$ solve the recurrence with $f_N=N+1$, $1$, $0$ and
+initial values $0$, $0$, $N(N-1)/4$. For initial values $0$ and
+$N>\max(\tau,5)$, Sedgewick's general solution \cite[eq.~(9)]{Sed77} is
+\[
+F_N=\frac{12}{7}\,\frac{N+1}{\tau+2}\,f_{\tau+1}-\frac57f_N
++\frac{12}{7}(N+1)\sum_{\tau+2\le k\le N}\frac{\nabla f_k}{k+1}
+-\frac27\binom N6^{-1}\sum_{\tau+1\le k\le N-1}\binom k5f_k,
+\]
+where $\nabla f_k=f_k-f_{k-1}$. Write $\mathrm H_N=\sum_{k=1}^N1/k$. For
+$f_N=N+1$ one has $\nabla f_k=1$ and
+$\sum_{k=\tau+1}^{N-1}\binom k5(k+1)=6\bigl(\binom{N+1}7-\binom{\tau+2}7\bigr)$,
+with $\binom{N+1}7=\frac{N+1}7\binom N6$; since
+$\frac{12}7-\frac57-\frac{12}{49}=\frac{37}{49}$,
+\[
+C_N=\tfrac{12}{7}(N+1)\bigl(\mathrm H_{N+1}-\mathrm H_{\tau+2}\bigr)
++\tfrac{37}{49}(N+1)+\tfrac{12}7\binom{\tau+2}7\binom N6^{-1}.
+\]
+For $f_N=1$ one has $\nabla f_k=0$ and
+$\sum_{k=\tau+1}^{N-1}\binom k5=\binom N6-\binom{\tau+1}6$, so
+\[
+A_N=\tfrac{12}7\,\frac{N+1}{\tau+2}-1+\tfrac27\binom{\tau+1}6\binom N6^{-1},
+\]
+which is the formula printed on p.~339 of \cite{Sed77} with its $O(N^{-6})$
+term written out.
+
+$E_N$ is the expected number of inversions inside the leaves, that is, the
+expected number of iterations of the inner loop of insertion sort on the
+leaves; in his summary on p.~340 Sedgewick calls it ``moves during
+insertion'' \cite[p.~340]{Sed77}. Its initial values are not $0$, so Sedgewick's (9)
+does not apply to it directly. Put $\widehat E_N=N(N-1)/4-E_N$. Then
+$\widehat E_N=0$ for $N\le\tau$, and for $N>\tau$ it satisfies the same
+recurrence with the toll
+\[
+\widehat f_N=\frac{N(N-1)}4-\binom N3^{-1}\sum_{k=1}^{N}(N-k)(k-1)
+\Bigl(\frac{(k-1)(k-2)}4+\frac{(N-k)(N-k-1)}4\Bigr).
+\]
+The two halves of the sum are equal, by the symmetry $k\mapsto N+1-k$. With
+$j=k-1$, $j^2(j-1)=6\binom j3+4\binom j2$ and
+$\sum_{j=0}^{N-1}(N-1-j)\binom jr=\binom N{r+2}$ (the hockey-stick identity,
+applied twice), the sum equals
+$\tfrac12\bigl(6\binom N5+4\binom N4\bigr)=3\binom N5+2\binom N4$.
+Dividing by $\binom N3$ gives $(3N^2-11N+6)/20$, so
+\[
+\widehat f_N=\frac{N(N-1)}4-\frac{3N^2-11N+6}{20}=\frac{N^2+3N-3}{10}
+=\frac1{10}(N+1)(N+2)-\frac12 .
+\]
+By linearity, $\widehat E_N=\tfrac1{10}G_N-\tfrac12A_N$, where $G_N$ solves
+the recurrence with toll $(N+1)(N+2)$ and initial values $0$. For
+$g_k=(k+1)(k+2)$ one has $\nabla g_k=2(k+1)$, so the third term of Sedgewick's (9) is
+$\tfrac{24}7(N+1)(N-\tau-1)$; and $\binom k5g_k=42\binom{k+2}7$, so
+$\sum_{k=\tau+1}^{N-1}\binom k5g_k=42\bigl(\binom{N+2}8-\binom{\tau+3}8\bigr)$
+with $\binom{N+2}8=\frac{(N+1)(N+2)}{56}\binom N6$. Hence
+\begin{align*}
+G_N&=\tfrac{12}7(N+1)(\tau+3)-\tfrac57(N+1)(N+2)+\tfrac{24}7(N+1)(N-\tau-1)\\
+&\qquad-\tfrac3{14}(N+1)(N+2)+12\binom{\tau+3}8\binom N6^{-1}\\
+&=\tfrac52(N+1)(N+2)-\tfrac{12}7(N+1)(\tau+3)+12\binom{\tau+3}8\binom N6^{-1}.
+\end{align*}
+Since $\tfrac14(N+1)(N+2)=\tfrac14N(N-1)+N+\tfrac12$, the quadratic terms
+cancel in $E_N=N(N-1)/4-\tfrac1{10}G_N+\tfrac12A_N$, and
+\[
+E_N=\tfrac1{35}(N+1)(6\tau-17)+\tfrac67\,\frac{N+1}{\tau+2}
+-\Bigl(\tfrac65\binom{\tau+3}8-\tfrac17\binom{\tau+1}6\Bigr)\binom N6^{-1}.
+\]
+Without its last term this is the formula printed on p.~340 of
+\cite{Sed77}. In exact rational arithmetic, the script
+\code{appendix\_a\_check.py} verifies the identity for the sum ($N=3,\dots,200$), the formula
+for $\widehat f_N$ ($N=5,\dots,200$), and the closed forms of $A_N$, $G_N$,
+$E_N$, $C_N$ and $b(N)$ against the recurrence for $\tau=16$ and
+$N=17,\dots,200$.
+
+With $\tau=16$ these give
+\[
+b(n)+n=\tfrac{12}{7}(n+1)\bigl(\mathrm H_{n+1}-\mathrm H_{18}\bigr)
++\tfrac{7307}{2205}(n+1)+n-\tfrac83-\tfrac{2619292}{105}\binom n6^{-1},
+\]
+where
+$\frac{7307}{2205}=\frac{37}{49}+\frac83\cdot\frac{12}{7\cdot18}+\frac{79}{35}+\frac{6}{7\cdot18}$
+and the constant $-\tfrac83$ comes from $\tfrac83A_n$. By the proof of
+Corollary~\ref{cor:cmp}, the insertion pass makes $n+\mathrm{Inv}+e$
+comparisons with $-121\le e\le14$, and $\mathbb E\,\mathrm{Inv}=E_n$ is
+already in $b(n)$. So without the depth limit the expected number of
+comparisons of the variant is $b(n)+n+\mathbb Ee=b(n)+n+O(1)$. It is not
+$b(n)+n$ itself: given that the leftmost leaf has $\ell$ keys, $e$ has mean
+$15-\ell$, and $\ell$ has mean about $9.8$, so $\mathbb Ee$ is about $5.2$.
+With the depth limit the expectation differs from this by $o(n)$, by
+Proposition~\ref{prop:depth}. Since
+$(n+1)\mathrm H_{n+1}=n\ln n+\gamma_{\mathrm E}n+O(\ln n)$, in both cases the
+linear term is
+\[
+\Bigl(\tfrac{12}{7}(\gamma_{\mathrm E}-\mathrm H_{18})+\tfrac{7307}{2205}+1\Bigr)n
+=\Bigl(\tfrac{12}{7}\gamma_{\mathrm E}-\tfrac{35974021}{21441420}\Bigr)n
+=-0.68827\,n .
+\]
+In particular $b(m)=\frac{12}{7}m\ln m+O(m)$. The $C_N$ printed in
+\cite[Section~3.2]{Sed77} solves the recurrence for $N-1$ comparisons per
+stage and would give $-0.8787$ instead. \code{sedgewick\_check.cpp} solves
+the recurrences exactly in quad precision for all $N\le10^6$. Its $C_N$,
+$A_N$ and $E_N$ differ from the closed forms above without their terms in
+$\binom N6^{-1}$ by less than $10^{-10}$ for $N\ge1000$. It also computes
+$b(n)+n$ from the recurrence for $b$ and compares it with
+$\tfrac{12}{7}(n+1)(\mathrm H_{n+1}-\mathrm H_{18})+\tfrac{7307}{2205}(n+1)+n-\tfrac83$,
+the closed form above without its term in $\binom n6^{-1}$, which is
+$-1.8\cdot10^{-29}$ at $n=10^6$; there the two differ by less than
+$10^{-23}$. This compares the recurrence with its closed form;
+neither includes $\mathbb Ee$ or the depth limit.
+
+\begin{thebibliography}{99}
+\bibitem{Big76} J.~D.~Biggins. The first- and last-birth problems for a
+multitype age-dependent branching process. \emph{Advances in Applied
+Probability} 8(3):446--459, 1976.
+\bibitem{Hen} P.~Hennequin. Combinatorial analysis of quicksort algorithm.
+\emph{RAIRO Informatique th\'eorique et applications} 23(3):317--333, 1989.
+\bibitem{Mus} D.~R.~Musser. Introspective sorting and selection algorithms.
+\emph{Software: Practice and Experience} 27(8):983--993, 1997.
+\bibitem{Hoe} W.~Hoeffding. Probability inequalities for sums of bounded
+random variables. \emph{Journal of the American Statistical Association}
+58(301):13--30, 1963.
+% Crossref record (curl): volume, issue, pages 1-42, DOI; arXiv listing
+% (curl): journal-ref "ACM Transactions on Algorithms 11, 3, Article 22 (Jan 2015)".
+\bibitem{WNN} S.~Wild, M.~E.~Nebel, R.~Neininger. Average case and
+distributional analysis of dual-pivot Quicksort.
+\emph{ACM Transactions on Algorithms} 11(3), Article~22, 42~pages, 2015.
+doi:10.1145/2629340. arXiv:1304.0988.
+% Crossref record (curl): full title, volume, issue, pages, year of the issue, DOI.
+\bibitem{NWM} M.~E.~Nebel, S.~Wild, C.~Mart\'inez. Analysis of pivot sampling
+in dual-pivot Quicksort: A holistic analysis of Yaroslavskiy's partitioning
+scheme. \emph{Algorithmica} 75(4):632--683, 2016.
+doi:10.1007/s00453-015-0041-7. arXiv:1412.0193.
+\bibitem{PR57916} A.~Tourbin. Improve \code{std::sort} partitioning by
+explicitly employing the pivot. GCC Bugzilla PR~57916, 2013.
+\url{https://gcc.gnu.org/bugzilla/show_bug.cgi?id=57916}.
+\bibitem{EW16} S.~Edelkamp, A.~Weiss. BlockQuicksort: Avoiding Branch
+Mispredictions in Quicksort. In \emph{24th Annual European Symposium on
+Algorithms (ESA 2016)}, LIPIcs 57, pages 38:1--38:16, 2016.
+doi:10.4230/LIPIcs.ESA.2016.38.
+\bibitem{EWW} S.~Edelkamp, A.~Wei{\ss}, S.~Wild. QuickXsort -- A Fast Sorting
+Scheme in Theory and Practice. arXiv:1811.01259, 2018.
+\bibitem{EW18} S.~Edelkamp, A.~Wei{\ss}. QuickMergesort: Practically Efficient
+Constant-Factor Optimal Sorting. arXiv:1804.10062, 2018.
+\bibitem{Wil16} S.~Wild. \emph{Dual-Pivot Quicksort and Beyond: Analysis of
+Multiway Partitioning and Its Practical Potential}. Doctoral thesis,
+Technische Universit\"at Kaiserslautern, 2016. urn:nbn:de:hbz:386-kluedo-44682.
+\bibitem{Dev93} L.~Devroye. On the expected height of fringe-balanced trees.
+\emph{Acta Informatica} 30(5):459--466, 1993.
+\bibitem{Ree03} B.~Reed. The height of a random binary search tree.
+\emph{Journal of the ACM} 50(3):306--332, 2003.
+\bibitem{Sed77} R.~Sedgewick. The analysis of Quicksort programs.
+\emph{Acta Informatica} 7(4):327--355, 1977.
+\bibitem{PR82739} R.~de Souza Moraes. [10 Regression] Sort is 30\% slower
+compared to gcc44 on presorted array. GCC Bugzilla PR~82739, 2017.
+\url{https://gcc.gnu.org/bugzilla/show_bug.cgi?id=82739}.
+\bibitem{PR84688} A.~Zaitsev. Use pdqsort instead of introsort for
+\code{std::sort}. GCC Bugzilla PR~84688, 2018.
+\url{https://gcc.gnu.org/bugzilla/show_bug.cgi?id=84688}.
+\bibitem{Lam20} P.~Lammich. Efficient Verified Implementation of Introsort and
+Pdqsort. In \emph{Automated Reasoning (IJCAR 2020)}, LNCS 12167, pages
+307--323. Springer, 2020.
+% Crossref record (curl): author, title, journal, volume, issue, year and DOI.
+% The record gives only the first page (26), so no page range is printed.
+\bibitem{Rob55} H.~Robbins. A remark on Stirling's formula. \emph{The
+American Mathematical Monthly} 62(1), 1955. doi:10.2307/2308012.
+% Entries appended so that the numbers above do not move.
+% GCC Bugzilla XML (curl, 2026-12-04): reporter, title, opened 2013-09-16.
+\bibitem{PR58437} T.~Hsu. [4.7/4.8/4.9 Regression] Sorting value in reverse
+order is much slower compare to gcc44. GCC Bugzilla PR~58437, 2013.
+\url{https://gcc.gnu.org/bugzilla/show_bug.cgi?id=58437}.
+% arXiv listing (curl): title, author, first version 2021-06-09.
+\bibitem{Pet21} O.~R.~L.~Peters. Pattern-defeating Quicksort.
+arXiv:2106.05123, 2021.
+% Downloaded with curl on 2026-12-04; identical (sha256) to the copy used for the library checks.
+\bibitem{LLVM} libc++, file \code{sort.h}, branch \code{main} of the
+repository \code{llvm/llvm-project}, retrieved 4~December~2026.
+\url{https://raw.githubusercontent.com/llvm/llvm-project/main/libcxx/include/__algorithm/sort.h}.
+% Downloaded with curl on 2026-12-04; identical (sha256) to the copy used for the library checks.
+\bibitem{MSSTL} Microsoft STL, file \code{algorithm}, branch \code{main} of
+the repository \code{microsoft/STL}, retrieved 4~December~2026.
+\url{https://raw.githubusercontent.com/microsoft/STL/main/stl/inc/algorithm}.
+% Downloaded with curl on 2026-12-04.
+\bibitem{Rust} Rust standard library, file \code{quicksort.rs} of
+\code{slice::sort::unstable}, branch \code{master} of the repository
+\code{rust-lang/rust}, retrieved 4~December~2026.\newline
+\url{https://raw.githubusercontent.com/rust-lang/rust/master/library/core/src/slice/sort/unstable/quicksort.rs}.
+% Crossref record (curl): all fields.
+\bibitem{MR01} C.~Mart\'inez, S.~Roura. Optimal sampling strategies in
+quicksort and quickselect. \emph{SIAM Journal on Computing} 31(3):683--705,
+2001. doi:10.1137/s0097539700382108.
+% Crossref record (curl): authors, title, book, series, pages, year, DOI.
+% NOT VERIFIED: the LNCS volume number; the Crossref records of the chapter and of
+% the book do not give it, and DBLP and the Springer page refused automated requests.
+\bibitem{KS06} K.~Kaligosi, P.~Sanders. How branch mispredictions affect
+quicksort. In \emph{Algorithms -- ESA 2006}, Lecture Notes in Computer
+Science, pages 780--791. Springer, 2006. doi:10.1007/11841036\_69.
+% Publisher page (DROPS) and DataCite record (curl): all fields.
+\bibitem{AWFS17} M.~Axtmann, S.~Witt, D.~Ferizovic, P.~Sanders. In-place
+parallel super scalar samplesort (IPSSSSo). In \emph{25th Annual European
+Symposium on Algorithms (ESA 2017)}, LIPIcs 87, pages 9:1--9:14, 2017.
+doi:10.4230/LIPIcs.ESA.2017.9.
+% Crossref record (curl): all fields.
+\bibitem{BD06} N.~Broutin, L.~Devroye. Large deviations for the weighted
+height of an extended class of trees. \emph{Algorithmica} 46(3--4):271--297,
+2006. doi:10.1007/s00453-006-0112-x.
+% Crossref record (curl): all fields.
+\bibitem{Drm03} M.~Drmota. An analytic approach to the height of binary
+search trees~II. \emph{Journal of the ACM} 50(3):333--374, 2003.
+doi:10.1145/765568.765572.
+% Crossref record (curl): all fields.
+\bibitem{BM93} J.~L.~Bentley, M.~D.~McIlroy. Engineering a sort function.
+\emph{Software: Practice and Experience} 23(11):1249--1265, 1993.
+doi:10.1002/spe.4380231105.
+% Crossref record (curl): all fields.
+\bibitem{Dur03} M.~Durand. Asymptotic analysis of an optimized quicksort
+algorithm. \emph{Information Processing Letters} 85(2):73--77, 2003.
+doi:10.1016/s0020-0190(02)00351-4.
+% Crossref record (curl): all fields.
+\bibitem{CH01} H.-H.~Chern, H.-K.~Hwang. Transitional behaviors of the
+average cost of quicksort with median-of-$(2t+1)$. \emph{Algorithmica}
+29(1--2):44--69, 2001. doi:10.1007/bf02679613.
+% Crossref record (curl): all fields.
+\bibitem{NR04} R.~Neininger, L.~R\"uschendorf. A general limit theorem for
+recursive algorithms and combinatorial structures. \emph{The Annals of
+Applied Probability} 14(1):378--418, 2004.
+doi:10.1214/\allowbreak aoap/\allowbreak 1075828056.
+\end{thebibliography}
+
+\end{document}

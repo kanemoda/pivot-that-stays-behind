@@ -1,0 +1,9 @@
+ninther density: integral = 1 | f - (27/35 Beta(4,4) + 8/35 Beta(5,5)) = 0
+Uniform (random pivot)             theta* =  3.311070407  gamma =    4.311070407  (6 dp: 4.311070, expected 4.311070: OK)
+Beta(2,2) (median of 3)            theta* =  3.924081738  gamma =  3.19258283509  (6 dp: 3.192583, expected 3.192583: OK)
+Beta(3,3) (median of 5)            theta* =  4.418493835  gamma =  2.77964296042  (6 dp: 2.779643, expected 2.779643: OK)
+ninther 36x^3(1-x)^3(3+4x(1-x))    theta* =  4.915320037  gamma =   2.5231664141  (6 dp: 2.523166, expected 2.523166: OK)
+check: root of c ln(2e/c) = 1 with c > 2: 4.311070407
+MSVC n=   100000: levels allowed = 37 = 2.228 log2 n (log_(4/3) n = 40.02);  2*floor(log2 n) = 32
+MSVC n=  1000000: levels allowed = 45 = 2.258 log2 n (log_(4/3) n = 48.02);  2*floor(log2 n) = 38
+MSVC n= 10000000: levels allowed = 53 = 2.279 log2 n (log_(4/3) n = 56.03);  2*floor(log2 n) = 46

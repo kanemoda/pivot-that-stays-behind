@@ -1,0 +1,4 @@
+cmpstat_v2_cont base_seed=202612042
+n=1000000 first=700 runs=49300  std::sort 24.1072 (se 0.0016)  variant 22.9932 (se 0.0015)  difference 1.1140 (se 0.0014)  ratio 1.04845
+cmpstat_v2_cont base_seed=202612042
+n=10000000 first=0 runs=20000  std::sort 28.1668 (se 0.0026)  variant 26.9392 (se 0.0024)  difference 1.2276 (se 0.0022)  ratio 1.04557

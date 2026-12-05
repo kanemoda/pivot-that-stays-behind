@@ -1,0 +1,5 @@
+sizes 0..200, 7 patterns:           1278320 checks
+all permutations, n = 0..8:         970898 checks
+all 0/1 sequences, n = 17..20:      10321920 checks
+n = 1e5 and 1e6, 7 patterns:        420 checks
+TOTAL 12571558 checks, 0 failures

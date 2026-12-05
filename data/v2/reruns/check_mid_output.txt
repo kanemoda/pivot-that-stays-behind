@@ -1,0 +1,4 @@
+Stirling bounds violated: 0
+local bound: cases 33063 violations 0 largest ratio pmf/bound 0.209 | mode further than 1 from mean: 0
+Lemma 5 identity: moved cases 194328 violations 0
+fit of the p = M column: [2.98, 3.15, 3.07]

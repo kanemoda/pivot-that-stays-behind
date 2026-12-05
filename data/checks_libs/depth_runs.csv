@@ -1,0 +1,1281 @@
+variant,n,run,seed,limit,max_depth,fallbacks
+libc++ std::sort<int> (bitset partition),100000,0,1000000,32,21,0
+libc++ std::sort, user comparator,100000,0,1000000,32,19,0
+libstdc++ 13 std::sort,100000,0,1000000,32,25,0
+MSVC STL std::sort,100000,0,1000000,37,18,0
+libc++ std::sort<int> (bitset partition),100000,1,1000001,32,20,0
+libc++ std::sort, user comparator,100000,1,1000001,32,22,0
+libstdc++ 13 std::sort,100000,1,1000001,32,27,0
+MSVC STL std::sort,100000,1,1000001,37,17,0
+libc++ std::sort<int> (bitset partition),100000,2,1000002,32,20,0
+libc++ std::sort, user comparator,100000,2,1000002,32,20,0
+libstdc++ 13 std::sort,100000,2,1000002,32,26,0
+MSVC STL std::sort,100000,2,1000002,37,18,0
+libc++ std::sort<int> (bitset partition),100000,3,1000003,32,20,0
+libc++ std::sort, user comparator,100000,3,1000003,32,19,0
+libstdc++ 13 std::sort,100000,3,1000003,32,26,0
+MSVC STL std::sort,100000,3,1000003,37,19,0
+libc++ std::sort<int> (bitset partition),100000,4,1000004,32,19,0
+libc++ std::sort, user comparator,100000,4,1000004,32,20,0
+libstdc++ 13 std::sort,100000,4,1000004,32,26,0
+MSVC STL std::sort,100000,4,1000004,37,18,0
+libc++ std::sort<int> (bitset partition),100000,5,1000005,32,20,0
+libc++ std::sort, user comparator,100000,5,1000005,32,20,0
+libstdc++ 13 std::sort,100000,5,1000005,32,26,0
+MSVC STL std::sort,100000,5,1000005,37,18,0
+libc++ std::sort<int> (bitset partition),100000,6,1000006,32,20,0
+libc++ std::sort, user comparator,100000,6,1000006,32,20,0
+libstdc++ 13 std::sort,100000,6,1000006,32,25,0
+MSVC STL std::sort,100000,6,1000006,37,20,0
+libc++ std::sort<int> (bitset partition),100000,7,1000007,32,20,0
+libc++ std::sort, user comparator,100000,7,1000007,32,19,0
+libstdc++ 13 std::sort,100000,7,1000007,32,24,0
+MSVC STL std::sort,100000,7,1000007,37,19,0
+libc++ std::sort<int> (bitset partition),100000,8,1000008,32,20,0
+libc++ std::sort, user comparator,100000,8,1000008,32,20,0
+libstdc++ 13 std::sort,100000,8,1000008,32,26,0
+MSVC STL std::sort,100000,8,1000008,37,17,0
+libc++ std::sort<int> (bitset partition),100000,9,1000009,32,20,0
+libc++ std::sort, user comparator,100000,9,1000009,32,19,0
+libstdc++ 13 std::sort,100000,9,1000009,32,23,0
+MSVC STL std::sort,100000,9,1000009,37,19,0
+libc++ std::sort<int> (bitset partition),100000,10,1000010,32,20,0
+libc++ std::sort, user comparator,100000,10,1000010,32,20,0
+libstdc++ 13 std::sort,100000,10,1000010,32,24,0
+MSVC STL std::sort,100000,10,1000010,37,18,0
+libc++ std::sort<int> (bitset partition),100000,11,1000011,32,21,0
+libc++ std::sort, user comparator,100000,11,1000011,32,20,0
+libstdc++ 13 std::sort,100000,11,1000011,32,23,0
+MSVC STL std::sort,100000,11,1000011,37,17,0
+libc++ std::sort<int> (bitset partition),100000,12,1000012,32,20,0
+libc++ std::sort, user comparator,100000,12,1000012,32,21,0
+libstdc++ 13 std::sort,100000,12,1000012,32,24,0
+MSVC STL std::sort,100000,12,1000012,37,19,0
+libc++ std::sort<int> (bitset partition),100000,13,1000013,32,21,0
+libc++ std::sort, user comparator,100000,13,1000013,32,21,0
+libstdc++ 13 std::sort,100000,13,1000013,32,27,0
+MSVC STL std::sort,100000,13,1000013,37,18,0
+libc++ std::sort<int> (bitset partition),100000,14,1000014,32,20,0
+libc++ std::sort, user comparator,100000,14,1000014,32,19,0
+libstdc++ 13 std::sort,100000,14,1000014,32,25,0
+MSVC STL std::sort,100000,14,1000014,37,17,0
+libc++ std::sort<int> (bitset partition),100000,15,1000015,32,19,0
+libc++ std::sort, user comparator,100000,15,1000015,32,20,0
+libstdc++ 13 std::sort,100000,15,1000015,32,26,0
+MSVC STL std::sort,100000,15,1000015,37,17,0
+libc++ std::sort<int> (bitset partition),100000,16,1000016,32,21,0
+libc++ std::sort, user comparator,100000,16,1000016,32,20,0
+libstdc++ 13 std::sort,100000,16,1000016,32,25,0
+MSVC STL std::sort,100000,16,1000016,37,19,0
+libc++ std::sort<int> (bitset partition),100000,17,1000017,32,20,0
+libc++ std::sort, user comparator,100000,17,1000017,32,20,0
+libstdc++ 13 std::sort,100000,17,1000017,32,28,0
+MSVC STL std::sort,100000,17,1000017,37,18,0
+libc++ std::sort<int> (bitset partition),100000,18,1000018,32,21,0
+libc++ std::sort, user comparator,100000,18,1000018,32,20,0
+libstdc++ 13 std::sort,100000,18,1000018,32,27,0
+MSVC STL std::sort,100000,18,1000018,37,18,0
+libc++ std::sort<int> (bitset partition),100000,19,1000019,32,20,0
+libc++ std::sort, user comparator,100000,19,1000019,32,21,0
+libstdc++ 13 std::sort,100000,19,1000019,32,25,0
+MSVC STL std::sort,100000,19,1000019,37,17,0
+libc++ std::sort<int> (bitset partition),100000,20,1000020,32,20,0
+libc++ std::sort, user comparator,100000,20,1000020,32,19,0
+libstdc++ 13 std::sort,100000,20,1000020,32,27,0
+MSVC STL std::sort,100000,20,1000020,37,20,0
+libc++ std::sort<int> (bitset partition),100000,21,1000021,32,19,0
+libc++ std::sort, user comparator,100000,21,1000021,32,19,0
+libstdc++ 13 std::sort,100000,21,1000021,32,24,0
+MSVC STL std::sort,100000,21,1000021,37,18,0
+libc++ std::sort<int> (bitset partition),100000,22,1000022,32,20,0
+libc++ std::sort, user comparator,100000,22,1000022,32,20,0
+libstdc++ 13 std::sort,100000,22,1000022,32,27,0
+MSVC STL std::sort,100000,22,1000022,37,18,0
+libc++ std::sort<int> (bitset partition),100000,23,1000023,32,20,0
+libc++ std::sort, user comparator,100000,23,1000023,32,20,0
+libstdc++ 13 std::sort,100000,23,1000023,32,25,0
+MSVC STL std::sort,100000,23,1000023,37,17,0
+libc++ std::sort<int> (bitset partition),100000,24,1000024,32,20,0
+libc++ std::sort, user comparator,100000,24,1000024,32,19,0
+libstdc++ 13 std::sort,100000,24,1000024,32,24,0
+MSVC STL std::sort,100000,24,1000024,37,18,0
+libc++ std::sort<int> (bitset partition),100000,25,1000025,32,21,0
+libc++ std::sort, user comparator,100000,25,1000025,32,21,0
+libstdc++ 13 std::sort,100000,25,1000025,32,27,0
+MSVC STL std::sort,100000,25,1000025,37,17,0
+libc++ std::sort<int> (bitset partition),100000,26,1000026,32,21,0
+libc++ std::sort, user comparator,100000,26,1000026,32,20,0
+libstdc++ 13 std::sort,100000,26,1000026,32,30,0
+MSVC STL std::sort,100000,26,1000026,37,18,0
+libc++ std::sort<int> (bitset partition),100000,27,1000027,32,21,0
+libc++ std::sort, user comparator,100000,27,1000027,32,20,0
+libstdc++ 13 std::sort,100000,27,1000027,32,24,0
+MSVC STL std::sort,100000,27,1000027,37,18,0
+libc++ std::sort<int> (bitset partition),100000,28,1000028,32,21,0
+libc++ std::sort, user comparator,100000,28,1000028,32,20,0
+libstdc++ 13 std::sort,100000,28,1000028,32,25,0
+MSVC STL std::sort,100000,28,1000028,37,18,0
+libc++ std::sort<int> (bitset partition),100000,29,1000029,32,21,0
+libc++ std::sort, user comparator,100000,29,1000029,32,19,0
+libstdc++ 13 std::sort,100000,29,1000029,32,29,0
+MSVC STL std::sort,100000,29,1000029,37,18,0
+libc++ std::sort<int> (bitset partition),100000,30,1000030,32,20,0
+libc++ std::sort, user comparator,100000,30,1000030,32,19,0
+libstdc++ 13 std::sort,100000,30,1000030,32,23,0
+MSVC STL std::sort,100000,30,1000030,37,19,0
+libc++ std::sort<int> (bitset partition),100000,31,1000031,32,19,0
+libc++ std::sort, user comparator,100000,31,1000031,32,20,0
+libstdc++ 13 std::sort,100000,31,1000031,32,24,0
+MSVC STL std::sort,100000,31,1000031,37,19,0
+libc++ std::sort<int> (bitset partition),100000,32,1000032,32,19,0
+libc++ std::sort, user comparator,100000,32,1000032,32,20,0
+libstdc++ 13 std::sort,100000,32,1000032,32,26,0
+MSVC STL std::sort,100000,32,1000032,37,19,0
+libc++ std::sort<int> (bitset partition),100000,33,1000033,32,19,0
+libc++ std::sort, user comparator,100000,33,1000033,32,19,0
+libstdc++ 13 std::sort,100000,33,1000033,32,29,0
+MSVC STL std::sort,100000,33,1000033,37,20,0
+libc++ std::sort<int> (bitset partition),100000,34,1000034,32,20,0
+libc++ std::sort, user comparator,100000,34,1000034,32,20,0
+libstdc++ 13 std::sort,100000,34,1000034,32,23,0
+MSVC STL std::sort,100000,34,1000034,37,18,0
+libc++ std::sort<int> (bitset partition),100000,35,1000035,32,20,0
+libc++ std::sort, user comparator,100000,35,1000035,32,21,0
+libstdc++ 13 std::sort,100000,35,1000035,32,28,0
+MSVC STL std::sort,100000,35,1000035,37,17,0
+libc++ std::sort<int> (bitset partition),100000,36,1000036,32,20,0
+libc++ std::sort, user comparator,100000,36,1000036,32,19,0
+libstdc++ 13 std::sort,100000,36,1000036,32,25,0
+MSVC STL std::sort,100000,36,1000036,37,18,0
+libc++ std::sort<int> (bitset partition),100000,37,1000037,32,19,0
+libc++ std::sort, user comparator,100000,37,1000037,32,20,0
+libstdc++ 13 std::sort,100000,37,1000037,32,24,0
+MSVC STL std::sort,100000,37,1000037,37,18,0
+libc++ std::sort<int> (bitset partition),100000,38,1000038,32,21,0
+libc++ std::sort, user comparator,100000,38,1000038,32,19,0
+libstdc++ 13 std::sort,100000,38,1000038,32,25,0
+MSVC STL std::sort,100000,38,1000038,37,18,0
+libc++ std::sort<int> (bitset partition),100000,39,1000039,32,20,0
+libc++ std::sort, user comparator,100000,39,1000039,32,20,0
+libstdc++ 13 std::sort,100000,39,1000039,32,25,0
+MSVC STL std::sort,100000,39,1000039,37,18,0
+libc++ std::sort<int> (bitset partition),100000,40,1000040,32,21,0
+libc++ std::sort, user comparator,100000,40,1000040,32,22,0
+libstdc++ 13 std::sort,100000,40,1000040,32,26,0
+MSVC STL std::sort,100000,40,1000040,37,19,0
+libc++ std::sort<int> (bitset partition),100000,41,1000041,32,20,0
+libc++ std::sort, user comparator,100000,41,1000041,32,19,0
+libstdc++ 13 std::sort,100000,41,1000041,32,24,0
+MSVC STL std::sort,100000,41,1000041,37,20,0
+libc++ std::sort<int> (bitset partition),100000,42,1000042,32,19,0
+libc++ std::sort, user comparator,100000,42,1000042,32,21,0
+libstdc++ 13 std::sort,100000,42,1000042,32,29,0
+MSVC STL std::sort,100000,42,1000042,37,18,0
+libc++ std::sort<int> (bitset partition),100000,43,1000043,32,19,0
+libc++ std::sort, user comparator,100000,43,1000043,32,19,0
+libstdc++ 13 std::sort,100000,43,1000043,32,28,0
+MSVC STL std::sort,100000,43,1000043,37,19,0
+libc++ std::sort<int> (bitset partition),100000,44,1000044,32,20,0
+libc++ std::sort, user comparator,100000,44,1000044,32,19,0
+libstdc++ 13 std::sort,100000,44,1000044,32,24,0
+MSVC STL std::sort,100000,44,1000044,37,19,0
+libc++ std::sort<int> (bitset partition),100000,45,1000045,32,20,0
+libc++ std::sort, user comparator,100000,45,1000045,32,19,0
+libstdc++ 13 std::sort,100000,45,1000045,32,26,0
+MSVC STL std::sort,100000,45,1000045,37,21,0
+libc++ std::sort<int> (bitset partition),100000,46,1000046,32,18,0
+libc++ std::sort, user comparator,100000,46,1000046,32,20,0
+libstdc++ 13 std::sort,100000,46,1000046,32,24,0
+MSVC STL std::sort,100000,46,1000046,37,19,0
+libc++ std::sort<int> (bitset partition),100000,47,1000047,32,20,0
+libc++ std::sort, user comparator,100000,47,1000047,32,20,0
+libstdc++ 13 std::sort,100000,47,1000047,32,26,0
+MSVC STL std::sort,100000,47,1000047,37,19,0
+libc++ std::sort<int> (bitset partition),100000,48,1000048,32,20,0
+libc++ std::sort, user comparator,100000,48,1000048,32,21,0
+libstdc++ 13 std::sort,100000,48,1000048,32,25,0
+MSVC STL std::sort,100000,48,1000048,37,18,0
+libc++ std::sort<int> (bitset partition),100000,49,1000049,32,21,0
+libc++ std::sort, user comparator,100000,49,1000049,32,19,0
+libstdc++ 13 std::sort,100000,49,1000049,32,26,0
+MSVC STL std::sort,100000,49,1000049,37,18,0
+libc++ std::sort<int> (bitset partition),100000,50,1000050,32,21,0
+libc++ std::sort, user comparator,100000,50,1000050,32,20,0
+libstdc++ 13 std::sort,100000,50,1000050,32,25,0
+MSVC STL std::sort,100000,50,1000050,37,19,0
+libc++ std::sort<int> (bitset partition),100000,51,1000051,32,19,0
+libc++ std::sort, user comparator,100000,51,1000051,32,21,0
+libstdc++ 13 std::sort,100000,51,1000051,32,23,0
+MSVC STL std::sort,100000,51,1000051,37,17,0
+libc++ std::sort<int> (bitset partition),100000,52,1000052,32,19,0
+libc++ std::sort, user comparator,100000,52,1000052,32,21,0
+libstdc++ 13 std::sort,100000,52,1000052,32,23,0
+MSVC STL std::sort,100000,52,1000052,37,18,0
+libc++ std::sort<int> (bitset partition),100000,53,1000053,32,20,0
+libc++ std::sort, user comparator,100000,53,1000053,32,20,0
+libstdc++ 13 std::sort,100000,53,1000053,32,27,0
+MSVC STL std::sort,100000,53,1000053,37,20,0
+libc++ std::sort<int> (bitset partition),100000,54,1000054,32,19,0
+libc++ std::sort, user comparator,100000,54,1000054,32,19,0
+libstdc++ 13 std::sort,100000,54,1000054,32,27,0
+MSVC STL std::sort,100000,54,1000054,37,19,0
+libc++ std::sort<int> (bitset partition),100000,55,1000055,32,21,0
+libc++ std::sort, user comparator,100000,55,1000055,32,19,0
+libstdc++ 13 std::sort,100000,55,1000055,32,25,0
+MSVC STL std::sort,100000,55,1000055,37,18,0
+libc++ std::sort<int> (bitset partition),100000,56,1000056,32,20,0
+libc++ std::sort, user comparator,100000,56,1000056,32,19,0
+libstdc++ 13 std::sort,100000,56,1000056,32,26,0
+MSVC STL std::sort,100000,56,1000056,37,17,0
+libc++ std::sort<int> (bitset partition),100000,57,1000057,32,20,0
+libc++ std::sort, user comparator,100000,57,1000057,32,20,0
+libstdc++ 13 std::sort,100000,57,1000057,32,26,0
+MSVC STL std::sort,100000,57,1000057,37,18,0
+libc++ std::sort<int> (bitset partition),100000,58,1000058,32,20,0
+libc++ std::sort, user comparator,100000,58,1000058,32,20,0
+libstdc++ 13 std::sort,100000,58,1000058,32,26,0
+MSVC STL std::sort,100000,58,1000058,37,20,0
+libc++ std::sort<int> (bitset partition),100000,59,1000059,32,19,0
+libc++ std::sort, user comparator,100000,59,1000059,32,19,0
+libstdc++ 13 std::sort,100000,59,1000059,32,28,0
+MSVC STL std::sort,100000,59,1000059,37,18,0
+libc++ std::sort<int> (bitset partition),100000,60,1000060,32,19,0
+libc++ std::sort, user comparator,100000,60,1000060,32,19,0
+libstdc++ 13 std::sort,100000,60,1000060,32,25,0
+MSVC STL std::sort,100000,60,1000060,37,18,0
+libc++ std::sort<int> (bitset partition),100000,61,1000061,32,19,0
+libc++ std::sort, user comparator,100000,61,1000061,32,21,0
+libstdc++ 13 std::sort,100000,61,1000061,32,26,0
+MSVC STL std::sort,100000,61,1000061,37,18,0
+libc++ std::sort<int> (bitset partition),100000,62,1000062,32,20,0
+libc++ std::sort, user comparator,100000,62,1000062,32,20,0
+libstdc++ 13 std::sort,100000,62,1000062,32,26,0
+MSVC STL std::sort,100000,62,1000062,37,18,0
+libc++ std::sort<int> (bitset partition),100000,63,1000063,32,20,0
+libc++ std::sort, user comparator,100000,63,1000063,32,20,0
+libstdc++ 13 std::sort,100000,63,1000063,32,24,0
+MSVC STL std::sort,100000,63,1000063,37,17,0
+libc++ std::sort<int> (bitset partition),100000,64,1000064,32,20,0
+libc++ std::sort, user comparator,100000,64,1000064,32,20,0
+libstdc++ 13 std::sort,100000,64,1000064,32,27,0
+MSVC STL std::sort,100000,64,1000064,37,17,0
+libc++ std::sort<int> (bitset partition),100000,65,1000065,32,19,0
+libc++ std::sort, user comparator,100000,65,1000065,32,19,0
+libstdc++ 13 std::sort,100000,65,1000065,32,25,0
+MSVC STL std::sort,100000,65,1000065,37,19,0
+libc++ std::sort<int> (bitset partition),100000,66,1000066,32,21,0
+libc++ std::sort, user comparator,100000,66,1000066,32,20,0
+libstdc++ 13 std::sort,100000,66,1000066,32,25,0
+MSVC STL std::sort,100000,66,1000066,37,18,0
+libc++ std::sort<int> (bitset partition),100000,67,1000067,32,19,0
+libc++ std::sort, user comparator,100000,67,1000067,32,20,0
+libstdc++ 13 std::sort,100000,67,1000067,32,28,0
+MSVC STL std::sort,100000,67,1000067,37,20,0
+libc++ std::sort<int> (bitset partition),100000,68,1000068,32,20,0
+libc++ std::sort, user comparator,100000,68,1000068,32,19,0
+libstdc++ 13 std::sort,100000,68,1000068,32,27,0
+MSVC STL std::sort,100000,68,1000068,37,17,0
+libc++ std::sort<int> (bitset partition),100000,69,1000069,32,25,0
+libc++ std::sort, user comparator,100000,69,1000069,32,19,0
+libstdc++ 13 std::sort,100000,69,1000069,32,27,0
+MSVC STL std::sort,100000,69,1000069,37,19,0
+libc++ std::sort<int> (bitset partition),100000,70,1000070,32,20,0
+libc++ std::sort, user comparator,100000,70,1000070,32,21,0
+libstdc++ 13 std::sort,100000,70,1000070,32,26,0
+MSVC STL std::sort,100000,70,1000070,37,17,0
+libc++ std::sort<int> (bitset partition),100000,71,1000071,32,20,0
+libc++ std::sort, user comparator,100000,71,1000071,32,20,0
+libstdc++ 13 std::sort,100000,71,1000071,32,26,0
+MSVC STL std::sort,100000,71,1000071,37,18,0
+libc++ std::sort<int> (bitset partition),100000,72,1000072,32,21,0
+libc++ std::sort, user comparator,100000,72,1000072,32,20,0
+libstdc++ 13 std::sort,100000,72,1000072,32,23,0
+MSVC STL std::sort,100000,72,1000072,37,19,0
+libc++ std::sort<int> (bitset partition),100000,73,1000073,32,20,0
+libc++ std::sort, user comparator,100000,73,1000073,32,21,0
+libstdc++ 13 std::sort,100000,73,1000073,32,26,0
+MSVC STL std::sort,100000,73,1000073,37,18,0
+libc++ std::sort<int> (bitset partition),100000,74,1000074,32,20,0
+libc++ std::sort, user comparator,100000,74,1000074,32,19,0
+libstdc++ 13 std::sort,100000,74,1000074,32,26,0
+MSVC STL std::sort,100000,74,1000074,37,18,0
+libc++ std::sort<int> (bitset partition),100000,75,1000075,32,22,0
+libc++ std::sort, user comparator,100000,75,1000075,32,20,0
+libstdc++ 13 std::sort,100000,75,1000075,32,30,0
+MSVC STL std::sort,100000,75,1000075,37,19,0
+libc++ std::sort<int> (bitset partition),100000,76,1000076,32,21,0
+libc++ std::sort, user comparator,100000,76,1000076,32,20,0
+libstdc++ 13 std::sort,100000,76,1000076,32,27,0
+MSVC STL std::sort,100000,76,1000076,37,18,0
+libc++ std::sort<int> (bitset partition),100000,77,1000077,32,20,0
+libc++ std::sort, user comparator,100000,77,1000077,32,21,0
+libstdc++ 13 std::sort,100000,77,1000077,32,28,0
+MSVC STL std::sort,100000,77,1000077,37,20,0
+libc++ std::sort<int> (bitset partition),100000,78,1000078,32,20,0
+libc++ std::sort, user comparator,100000,78,1000078,32,20,0
+libstdc++ 13 std::sort,100000,78,1000078,32,27,0
+MSVC STL std::sort,100000,78,1000078,37,18,0
+libc++ std::sort<int> (bitset partition),100000,79,1000079,32,20,0
+libc++ std::sort, user comparator,100000,79,1000079,32,18,0
+libstdc++ 13 std::sort,100000,79,1000079,32,28,0
+MSVC STL std::sort,100000,79,1000079,37,19,0
+libc++ std::sort<int> (bitset partition),100000,80,1000080,32,20,0
+libc++ std::sort, user comparator,100000,80,1000080,32,19,0
+libstdc++ 13 std::sort,100000,80,1000080,32,25,0
+MSVC STL std::sort,100000,80,1000080,37,19,0
+libc++ std::sort<int> (bitset partition),100000,81,1000081,32,21,0
+libc++ std::sort, user comparator,100000,81,1000081,32,20,0
+libstdc++ 13 std::sort,100000,81,1000081,32,25,0
+MSVC STL std::sort,100000,81,1000081,37,18,0
+libc++ std::sort<int> (bitset partition),100000,82,1000082,32,19,0
+libc++ std::sort, user comparator,100000,82,1000082,32,19,0
+libstdc++ 13 std::sort,100000,82,1000082,32,29,0
+MSVC STL std::sort,100000,82,1000082,37,19,0
+libc++ std::sort<int> (bitset partition),100000,83,1000083,32,20,0
+libc++ std::sort, user comparator,100000,83,1000083,32,19,0
+libstdc++ 13 std::sort,100000,83,1000083,32,27,0
+MSVC STL std::sort,100000,83,1000083,37,18,0
+libc++ std::sort<int> (bitset partition),100000,84,1000084,32,20,0
+libc++ std::sort, user comparator,100000,84,1000084,32,20,0
+libstdc++ 13 std::sort,100000,84,1000084,32,25,0
+MSVC STL std::sort,100000,84,1000084,37,18,0
+libc++ std::sort<int> (bitset partition),100000,85,1000085,32,20,0
+libc++ std::sort, user comparator,100000,85,1000085,32,19,0
+libstdc++ 13 std::sort,100000,85,1000085,32,24,0
+MSVC STL std::sort,100000,85,1000085,37,18,0
+libc++ std::sort<int> (bitset partition),100000,86,1000086,32,20,0
+libc++ std::sort, user comparator,100000,86,1000086,32,20,0
+libstdc++ 13 std::sort,100000,86,1000086,32,24,0
+MSVC STL std::sort,100000,86,1000086,37,17,0
+libc++ std::sort<int> (bitset partition),100000,87,1000087,32,22,0
+libc++ std::sort, user comparator,100000,87,1000087,32,19,0
+libstdc++ 13 std::sort,100000,87,1000087,32,27,0
+MSVC STL std::sort,100000,87,1000087,37,18,0
+libc++ std::sort<int> (bitset partition),100000,88,1000088,32,21,0
+libc++ std::sort, user comparator,100000,88,1000088,32,21,0
+libstdc++ 13 std::sort,100000,88,1000088,32,25,0
+MSVC STL std::sort,100000,88,1000088,37,18,0
+libc++ std::sort<int> (bitset partition),100000,89,1000089,32,19,0
+libc++ std::sort, user comparator,100000,89,1000089,32,20,0
+libstdc++ 13 std::sort,100000,89,1000089,32,28,0
+MSVC STL std::sort,100000,89,1000089,37,18,0
+libc++ std::sort<int> (bitset partition),100000,90,1000090,32,21,0
+libc++ std::sort, user comparator,100000,90,1000090,32,19,0
+libstdc++ 13 std::sort,100000,90,1000090,32,29,0
+MSVC STL std::sort,100000,90,1000090,37,18,0
+libc++ std::sort<int> (bitset partition),100000,91,1000091,32,20,0
+libc++ std::sort, user comparator,100000,91,1000091,32,20,0
+libstdc++ 13 std::sort,100000,91,1000091,32,24,0
+MSVC STL std::sort,100000,91,1000091,37,18,0
+libc++ std::sort<int> (bitset partition),100000,92,1000092,32,20,0
+libc++ std::sort, user comparator,100000,92,1000092,32,21,0
+libstdc++ 13 std::sort,100000,92,1000092,32,24,0
+MSVC STL std::sort,100000,92,1000092,37,18,0
+libc++ std::sort<int> (bitset partition),100000,93,1000093,32,19,0
+libc++ std::sort, user comparator,100000,93,1000093,32,20,0
+libstdc++ 13 std::sort,100000,93,1000093,32,26,0
+MSVC STL std::sort,100000,93,1000093,37,17,0
+libc++ std::sort<int> (bitset partition),100000,94,1000094,32,21,0
+libc++ std::sort, user comparator,100000,94,1000094,32,20,0
+libstdc++ 13 std::sort,100000,94,1000094,32,27,0
+MSVC STL std::sort,100000,94,1000094,37,19,0
+libc++ std::sort<int> (bitset partition),100000,95,1000095,32,21,0
+libc++ std::sort, user comparator,100000,95,1000095,32,19,0
+libstdc++ 13 std::sort,100000,95,1000095,32,27,0
+MSVC STL std::sort,100000,95,1000095,37,17,0
+libc++ std::sort<int> (bitset partition),100000,96,1000096,32,19,0
+libc++ std::sort, user comparator,100000,96,1000096,32,20,0
+libstdc++ 13 std::sort,100000,96,1000096,32,26,0
+MSVC STL std::sort,100000,96,1000096,37,19,0
+libc++ std::sort<int> (bitset partition),100000,97,1000097,32,21,0
+libc++ std::sort, user comparator,100000,97,1000097,32,21,0
+libstdc++ 13 std::sort,100000,97,1000097,32,24,0
+MSVC STL std::sort,100000,97,1000097,37,18,0
+libc++ std::sort<int> (bitset partition),100000,98,1000098,32,20,0
+libc++ std::sort, user comparator,100000,98,1000098,32,21,0
+libstdc++ 13 std::sort,100000,98,1000098,32,25,0
+MSVC STL std::sort,100000,98,1000098,37,18,0
+libc++ std::sort<int> (bitset partition),100000,99,1000099,32,19,0
+libc++ std::sort, user comparator,100000,99,1000099,32,20,0
+libstdc++ 13 std::sort,100000,99,1000099,32,27,0
+MSVC STL std::sort,100000,99,1000099,37,18,0
+libc++ std::sort<int> (bitset partition),100000,100,1000100,32,20,0
+libc++ std::sort, user comparator,100000,100,1000100,32,19,0
+libstdc++ 13 std::sort,100000,100,1000100,32,26,0
+MSVC STL std::sort,100000,100,1000100,37,18,0
+libc++ std::sort<int> (bitset partition),100000,101,1000101,32,19,0
+libc++ std::sort, user comparator,100000,101,1000101,32,20,0
+libstdc++ 13 std::sort,100000,101,1000101,32,27,0
+MSVC STL std::sort,100000,101,1000101,37,19,0
+libc++ std::sort<int> (bitset partition),100000,102,1000102,32,21,0
+libc++ std::sort, user comparator,100000,102,1000102,32,21,0
+libstdc++ 13 std::sort,100000,102,1000102,32,26,0
+MSVC STL std::sort,100000,102,1000102,37,18,0
+libc++ std::sort<int> (bitset partition),100000,103,1000103,32,20,0
+libc++ std::sort, user comparator,100000,103,1000103,32,21,0
+libstdc++ 13 std::sort,100000,103,1000103,32,27,0
+MSVC STL std::sort,100000,103,1000103,37,18,0
+libc++ std::sort<int> (bitset partition),100000,104,1000104,32,20,0
+libc++ std::sort, user comparator,100000,104,1000104,32,20,0
+libstdc++ 13 std::sort,100000,104,1000104,32,27,0
+MSVC STL std::sort,100000,104,1000104,37,19,0
+libc++ std::sort<int> (bitset partition),100000,105,1000105,32,20,0
+libc++ std::sort, user comparator,100000,105,1000105,32,20,0
+libstdc++ 13 std::sort,100000,105,1000105,32,28,0
+MSVC STL std::sort,100000,105,1000105,37,18,0
+libc++ std::sort<int> (bitset partition),100000,106,1000106,32,19,0
+libc++ std::sort, user comparator,100000,106,1000106,32,20,0
+libstdc++ 13 std::sort,100000,106,1000106,32,27,0
+MSVC STL std::sort,100000,106,1000106,37,19,0
+libc++ std::sort<int> (bitset partition),100000,107,1000107,32,19,0
+libc++ std::sort, user comparator,100000,107,1000107,32,20,0
+libstdc++ 13 std::sort,100000,107,1000107,32,25,0
+MSVC STL std::sort,100000,107,1000107,37,17,0
+libc++ std::sort<int> (bitset partition),100000,108,1000108,32,22,0
+libc++ std::sort, user comparator,100000,108,1000108,32,20,0
+libstdc++ 13 std::sort,100000,108,1000108,32,26,0
+MSVC STL std::sort,100000,108,1000108,37,19,0
+libc++ std::sort<int> (bitset partition),100000,109,1000109,32,20,0
+libc++ std::sort, user comparator,100000,109,1000109,32,19,0
+libstdc++ 13 std::sort,100000,109,1000109,32,26,0
+MSVC STL std::sort,100000,109,1000109,37,18,0
+libc++ std::sort<int> (bitset partition),100000,110,1000110,32,19,0
+libc++ std::sort, user comparator,100000,110,1000110,32,20,0
+libstdc++ 13 std::sort,100000,110,1000110,32,26,0
+MSVC STL std::sort,100000,110,1000110,37,18,0
+libc++ std::sort<int> (bitset partition),100000,111,1000111,32,21,0
+libc++ std::sort, user comparator,100000,111,1000111,32,19,0
+libstdc++ 13 std::sort,100000,111,1000111,32,26,0
+MSVC STL std::sort,100000,111,1000111,37,19,0
+libc++ std::sort<int> (bitset partition),100000,112,1000112,32,21,0
+libc++ std::sort, user comparator,100000,112,1000112,32,21,0
+libstdc++ 13 std::sort,100000,112,1000112,32,24,0
+MSVC STL std::sort,100000,112,1000112,37,20,0
+libc++ std::sort<int> (bitset partition),100000,113,1000113,32,21,0
+libc++ std::sort, user comparator,100000,113,1000113,32,19,0
+libstdc++ 13 std::sort,100000,113,1000113,32,28,0
+MSVC STL std::sort,100000,113,1000113,37,19,0
+libc++ std::sort<int> (bitset partition),100000,114,1000114,32,22,0
+libc++ std::sort, user comparator,100000,114,1000114,32,21,0
+libstdc++ 13 std::sort,100000,114,1000114,32,25,0
+MSVC STL std::sort,100000,114,1000114,37,19,0
+libc++ std::sort<int> (bitset partition),100000,115,1000115,32,20,0
+libc++ std::sort, user comparator,100000,115,1000115,32,19,0
+libstdc++ 13 std::sort,100000,115,1000115,32,27,0
+MSVC STL std::sort,100000,115,1000115,37,20,0
+libc++ std::sort<int> (bitset partition),100000,116,1000116,32,20,0
+libc++ std::sort, user comparator,100000,116,1000116,32,21,0
+libstdc++ 13 std::sort,100000,116,1000116,32,30,0
+MSVC STL std::sort,100000,116,1000116,37,18,0
+libc++ std::sort<int> (bitset partition),100000,117,1000117,32,19,0
+libc++ std::sort, user comparator,100000,117,1000117,32,21,0
+libstdc++ 13 std::sort,100000,117,1000117,32,25,0
+MSVC STL std::sort,100000,117,1000117,37,19,0
+libc++ std::sort<int> (bitset partition),100000,118,1000118,32,21,0
+libc++ std::sort, user comparator,100000,118,1000118,32,21,0
+libstdc++ 13 std::sort,100000,118,1000118,32,24,0
+MSVC STL std::sort,100000,118,1000118,37,16,0
+libc++ std::sort<int> (bitset partition),100000,119,1000119,32,21,0
+libc++ std::sort, user comparator,100000,119,1000119,32,20,0
+libstdc++ 13 std::sort,100000,119,1000119,32,24,0
+MSVC STL std::sort,100000,119,1000119,37,20,0
+libc++ std::sort<int> (bitset partition),100000,120,1000120,32,18,0
+libc++ std::sort, user comparator,100000,120,1000120,32,19,0
+libstdc++ 13 std::sort,100000,120,1000120,32,29,0
+MSVC STL std::sort,100000,120,1000120,37,18,0
+libc++ std::sort<int> (bitset partition),100000,121,1000121,32,19,0
+libc++ std::sort, user comparator,100000,121,1000121,32,20,0
+libstdc++ 13 std::sort,100000,121,1000121,32,27,0
+MSVC STL std::sort,100000,121,1000121,37,17,0
+libc++ std::sort<int> (bitset partition),100000,122,1000122,32,21,0
+libc++ std::sort, user comparator,100000,122,1000122,32,20,0
+libstdc++ 13 std::sort,100000,122,1000122,32,25,0
+MSVC STL std::sort,100000,122,1000122,37,19,0
+libc++ std::sort<int> (bitset partition),100000,123,1000123,32,19,0
+libc++ std::sort, user comparator,100000,123,1000123,32,20,0
+libstdc++ 13 std::sort,100000,123,1000123,32,25,0
+MSVC STL std::sort,100000,123,1000123,37,17,0
+libc++ std::sort<int> (bitset partition),100000,124,1000124,32,20,0
+libc++ std::sort, user comparator,100000,124,1000124,32,19,0
+libstdc++ 13 std::sort,100000,124,1000124,32,25,0
+MSVC STL std::sort,100000,124,1000124,37,17,0
+libc++ std::sort<int> (bitset partition),100000,125,1000125,32,20,0
+libc++ std::sort, user comparator,100000,125,1000125,32,20,0
+libstdc++ 13 std::sort,100000,125,1000125,32,28,0
+MSVC STL std::sort,100000,125,1000125,37,17,0
+libc++ std::sort<int> (bitset partition),100000,126,1000126,32,21,0
+libc++ std::sort, user comparator,100000,126,1000126,32,20,0
+libstdc++ 13 std::sort,100000,126,1000126,32,26,0
+MSVC STL std::sort,100000,126,1000126,37,18,0
+libc++ std::sort<int> (bitset partition),100000,127,1000127,32,20,0
+libc++ std::sort, user comparator,100000,127,1000127,32,19,0
+libstdc++ 13 std::sort,100000,127,1000127,32,25,0
+MSVC STL std::sort,100000,127,1000127,37,19,0
+libc++ std::sort<int> (bitset partition),100000,128,1000128,32,21,0
+libc++ std::sort, user comparator,100000,128,1000128,32,21,0
+libstdc++ 13 std::sort,100000,128,1000128,32,26,0
+MSVC STL std::sort,100000,128,1000128,37,18,0
+libc++ std::sort<int> (bitset partition),100000,129,1000129,32,20,0
+libc++ std::sort, user comparator,100000,129,1000129,32,20,0
+libstdc++ 13 std::sort,100000,129,1000129,32,26,0
+MSVC STL std::sort,100000,129,1000129,37,18,0
+libc++ std::sort<int> (bitset partition),100000,130,1000130,32,20,0
+libc++ std::sort, user comparator,100000,130,1000130,32,20,0
+libstdc++ 13 std::sort,100000,130,1000130,32,25,0
+MSVC STL std::sort,100000,130,1000130,37,18,0
+libc++ std::sort<int> (bitset partition),100000,131,1000131,32,20,0
+libc++ std::sort, user comparator,100000,131,1000131,32,21,0
+libstdc++ 13 std::sort,100000,131,1000131,32,24,0
+MSVC STL std::sort,100000,131,1000131,37,18,0
+libc++ std::sort<int> (bitset partition),100000,132,1000132,32,20,0
+libc++ std::sort, user comparator,100000,132,1000132,32,20,0
+libstdc++ 13 std::sort,100000,132,1000132,32,27,0
+MSVC STL std::sort,100000,132,1000132,37,19,0
+libc++ std::sort<int> (bitset partition),100000,133,1000133,32,20,0
+libc++ std::sort, user comparator,100000,133,1000133,32,21,0
+libstdc++ 13 std::sort,100000,133,1000133,32,26,0
+MSVC STL std::sort,100000,133,1000133,37,18,0
+libc++ std::sort<int> (bitset partition),100000,134,1000134,32,20,0
+libc++ std::sort, user comparator,100000,134,1000134,32,22,0
+libstdc++ 13 std::sort,100000,134,1000134,32,28,0
+MSVC STL std::sort,100000,134,1000134,37,19,0
+libc++ std::sort<int> (bitset partition),100000,135,1000135,32,21,0
+libc++ std::sort, user comparator,100000,135,1000135,32,19,0
+libstdc++ 13 std::sort,100000,135,1000135,32,25,0
+MSVC STL std::sort,100000,135,1000135,37,18,0
+libc++ std::sort<int> (bitset partition),100000,136,1000136,32,20,0
+libc++ std::sort, user comparator,100000,136,1000136,32,22,0
+libstdc++ 13 std::sort,100000,136,1000136,32,27,0
+MSVC STL std::sort,100000,136,1000136,37,19,0
+libc++ std::sort<int> (bitset partition),100000,137,1000137,32,19,0
+libc++ std::sort, user comparator,100000,137,1000137,32,21,0
+libstdc++ 13 std::sort,100000,137,1000137,32,27,0
+MSVC STL std::sort,100000,137,1000137,37,18,0
+libc++ std::sort<int> (bitset partition),100000,138,1000138,32,19,0
+libc++ std::sort, user comparator,100000,138,1000138,32,21,0
+libstdc++ 13 std::sort,100000,138,1000138,32,30,0
+MSVC STL std::sort,100000,138,1000138,37,18,0
+libc++ std::sort<int> (bitset partition),100000,139,1000139,32,19,0
+libc++ std::sort, user comparator,100000,139,1000139,32,20,0
+libstdc++ 13 std::sort,100000,139,1000139,32,26,0
+MSVC STL std::sort,100000,139,1000139,37,20,0
+libc++ std::sort<int> (bitset partition),100000,140,1000140,32,21,0
+libc++ std::sort, user comparator,100000,140,1000140,32,19,0
+libstdc++ 13 std::sort,100000,140,1000140,32,26,0
+MSVC STL std::sort,100000,140,1000140,37,17,0
+libc++ std::sort<int> (bitset partition),100000,141,1000141,32,20,0
+libc++ std::sort, user comparator,100000,141,1000141,32,19,0
+libstdc++ 13 std::sort,100000,141,1000141,32,26,0
+MSVC STL std::sort,100000,141,1000141,37,20,0
+libc++ std::sort<int> (bitset partition),100000,142,1000142,32,20,0
+libc++ std::sort, user comparator,100000,142,1000142,32,21,0
+libstdc++ 13 std::sort,100000,142,1000142,32,24,0
+MSVC STL std::sort,100000,142,1000142,37,18,0
+libc++ std::sort<int> (bitset partition),100000,143,1000143,32,19,0
+libc++ std::sort, user comparator,100000,143,1000143,32,20,0
+libstdc++ 13 std::sort,100000,143,1000143,32,25,0
+MSVC STL std::sort,100000,143,1000143,37,18,0
+libc++ std::sort<int> (bitset partition),100000,144,1000144,32,21,0
+libc++ std::sort, user comparator,100000,144,1000144,32,21,0
+libstdc++ 13 std::sort,100000,144,1000144,32,25,0
+MSVC STL std::sort,100000,144,1000144,37,18,0
+libc++ std::sort<int> (bitset partition),100000,145,1000145,32,20,0
+libc++ std::sort, user comparator,100000,145,1000145,32,20,0
+libstdc++ 13 std::sort,100000,145,1000145,32,26,0
+MSVC STL std::sort,100000,145,1000145,37,17,0
+libc++ std::sort<int> (bitset partition),100000,146,1000146,32,20,0
+libc++ std::sort, user comparator,100000,146,1000146,32,20,0
+libstdc++ 13 std::sort,100000,146,1000146,32,24,0
+MSVC STL std::sort,100000,146,1000146,37,18,0
+libc++ std::sort<int> (bitset partition),100000,147,1000147,32,20,0
+libc++ std::sort, user comparator,100000,147,1000147,32,21,0
+libstdc++ 13 std::sort,100000,147,1000147,32,27,0
+MSVC STL std::sort,100000,147,1000147,37,19,0
+libc++ std::sort<int> (bitset partition),100000,148,1000148,32,19,0
+libc++ std::sort, user comparator,100000,148,1000148,32,19,0
+libstdc++ 13 std::sort,100000,148,1000148,32,28,0
+MSVC STL std::sort,100000,148,1000148,37,17,0
+libc++ std::sort<int> (bitset partition),100000,149,1000149,32,19,0
+libc++ std::sort, user comparator,100000,149,1000149,32,20,0
+libstdc++ 13 std::sort,100000,149,1000149,32,26,0
+MSVC STL std::sort,100000,149,1000149,37,19,0
+libc++ std::sort<int> (bitset partition),100000,150,1000150,32,20,0
+libc++ std::sort, user comparator,100000,150,1000150,32,20,0
+libstdc++ 13 std::sort,100000,150,1000150,32,25,0
+MSVC STL std::sort,100000,150,1000150,37,18,0
+libc++ std::sort<int> (bitset partition),100000,151,1000151,32,21,0
+libc++ std::sort, user comparator,100000,151,1000151,32,21,0
+libstdc++ 13 std::sort,100000,151,1000151,32,28,0
+MSVC STL std::sort,100000,151,1000151,37,18,0
+libc++ std::sort<int> (bitset partition),100000,152,1000152,32,20,0
+libc++ std::sort, user comparator,100000,152,1000152,32,21,0
+libstdc++ 13 std::sort,100000,152,1000152,32,25,0
+MSVC STL std::sort,100000,152,1000152,37,18,0
+libc++ std::sort<int> (bitset partition),100000,153,1000153,32,20,0
+libc++ std::sort, user comparator,100000,153,1000153,32,19,0
+libstdc++ 13 std::sort,100000,153,1000153,32,28,0
+MSVC STL std::sort,100000,153,1000153,37,20,0
+libc++ std::sort<int> (bitset partition),100000,154,1000154,32,19,0
+libc++ std::sort, user comparator,100000,154,1000154,32,19,0
+libstdc++ 13 std::sort,100000,154,1000154,32,25,0
+MSVC STL std::sort,100000,154,1000154,37,18,0
+libc++ std::sort<int> (bitset partition),100000,155,1000155,32,20,0
+libc++ std::sort, user comparator,100000,155,1000155,32,20,0
+libstdc++ 13 std::sort,100000,155,1000155,32,23,0
+MSVC STL std::sort,100000,155,1000155,37,18,0
+libc++ std::sort<int> (bitset partition),100000,156,1000156,32,21,0
+libc++ std::sort, user comparator,100000,156,1000156,32,20,0
+libstdc++ 13 std::sort,100000,156,1000156,32,25,0
+MSVC STL std::sort,100000,156,1000156,37,19,0
+libc++ std::sort<int> (bitset partition),100000,157,1000157,32,20,0
+libc++ std::sort, user comparator,100000,157,1000157,32,19,0
+libstdc++ 13 std::sort,100000,157,1000157,32,27,0
+MSVC STL std::sort,100000,157,1000157,37,18,0
+libc++ std::sort<int> (bitset partition),100000,158,1000158,32,20,0
+libc++ std::sort, user comparator,100000,158,1000158,32,20,0
+libstdc++ 13 std::sort,100000,158,1000158,32,26,0
+MSVC STL std::sort,100000,158,1000158,37,18,0
+libc++ std::sort<int> (bitset partition),100000,159,1000159,32,20,0
+libc++ std::sort, user comparator,100000,159,1000159,32,20,0
+libstdc++ 13 std::sort,100000,159,1000159,32,27,0
+MSVC STL std::sort,100000,159,1000159,37,17,0
+libc++ std::sort<int> (bitset partition),100000,160,1000160,32,20,0
+libc++ std::sort, user comparator,100000,160,1000160,32,20,0
+libstdc++ 13 std::sort,100000,160,1000160,32,26,0
+MSVC STL std::sort,100000,160,1000160,37,19,0
+libc++ std::sort<int> (bitset partition),100000,161,1000161,32,20,0
+libc++ std::sort, user comparator,100000,161,1000161,32,19,0
+libstdc++ 13 std::sort,100000,161,1000161,32,25,0
+MSVC STL std::sort,100000,161,1000161,37,19,0
+libc++ std::sort<int> (bitset partition),100000,162,1000162,32,20,0
+libc++ std::sort, user comparator,100000,162,1000162,32,19,0
+libstdc++ 13 std::sort,100000,162,1000162,32,25,0
+MSVC STL std::sort,100000,162,1000162,37,18,0
+libc++ std::sort<int> (bitset partition),100000,163,1000163,32,21,0
+libc++ std::sort, user comparator,100000,163,1000163,32,21,0
+libstdc++ 13 std::sort,100000,163,1000163,32,27,0
+MSVC STL std::sort,100000,163,1000163,37,18,0
+libc++ std::sort<int> (bitset partition),100000,164,1000164,32,20,0
+libc++ std::sort, user comparator,100000,164,1000164,32,20,0
+libstdc++ 13 std::sort,100000,164,1000164,32,25,0
+MSVC STL std::sort,100000,164,1000164,37,18,0
+libc++ std::sort<int> (bitset partition),100000,165,1000165,32,20,0
+libc++ std::sort, user comparator,100000,165,1000165,32,19,0
+libstdc++ 13 std::sort,100000,165,1000165,32,25,0
+MSVC STL std::sort,100000,165,1000165,37,17,0
+libc++ std::sort<int> (bitset partition),100000,166,1000166,32,20,0
+libc++ std::sort, user comparator,100000,166,1000166,32,20,0
+libstdc++ 13 std::sort,100000,166,1000166,32,27,0
+MSVC STL std::sort,100000,166,1000166,37,19,0
+libc++ std::sort<int> (bitset partition),100000,167,1000167,32,20,0
+libc++ std::sort, user comparator,100000,167,1000167,32,20,0
+libstdc++ 13 std::sort,100000,167,1000167,32,26,0
+MSVC STL std::sort,100000,167,1000167,37,19,0
+libc++ std::sort<int> (bitset partition),100000,168,1000168,32,19,0
+libc++ std::sort, user comparator,100000,168,1000168,32,19,0
+libstdc++ 13 std::sort,100000,168,1000168,32,26,0
+MSVC STL std::sort,100000,168,1000168,37,17,0
+libc++ std::sort<int> (bitset partition),100000,169,1000169,32,20,0
+libc++ std::sort, user comparator,100000,169,1000169,32,20,0
+libstdc++ 13 std::sort,100000,169,1000169,32,26,0
+MSVC STL std::sort,100000,169,1000169,37,18,0
+libc++ std::sort<int> (bitset partition),100000,170,1000170,32,21,0
+libc++ std::sort, user comparator,100000,170,1000170,32,19,0
+libstdc++ 13 std::sort,100000,170,1000170,32,25,0
+MSVC STL std::sort,100000,170,1000170,37,19,0
+libc++ std::sort<int> (bitset partition),100000,171,1000171,32,21,0
+libc++ std::sort, user comparator,100000,171,1000171,32,20,0
+libstdc++ 13 std::sort,100000,171,1000171,32,24,0
+MSVC STL std::sort,100000,171,1000171,37,18,0
+libc++ std::sort<int> (bitset partition),100000,172,1000172,32,19,0
+libc++ std::sort, user comparator,100000,172,1000172,32,19,0
+libstdc++ 13 std::sort,100000,172,1000172,32,25,0
+MSVC STL std::sort,100000,172,1000172,37,18,0
+libc++ std::sort<int> (bitset partition),100000,173,1000173,32,19,0
+libc++ std::sort, user comparator,100000,173,1000173,32,20,0
+libstdc++ 13 std::sort,100000,173,1000173,32,26,0
+MSVC STL std::sort,100000,173,1000173,37,18,0
+libc++ std::sort<int> (bitset partition),100000,174,1000174,32,23,0
+libc++ std::sort, user comparator,100000,174,1000174,32,21,0
+libstdc++ 13 std::sort,100000,174,1000174,32,27,0
+MSVC STL std::sort,100000,174,1000174,37,20,0
+libc++ std::sort<int> (bitset partition),100000,175,1000175,32,19,0
+libc++ std::sort, user comparator,100000,175,1000175,32,21,0
+libstdc++ 13 std::sort,100000,175,1000175,32,26,0
+MSVC STL std::sort,100000,175,1000175,37,17,0
+libc++ std::sort<int> (bitset partition),100000,176,1000176,32,20,0
+libc++ std::sort, user comparator,100000,176,1000176,32,19,0
+libstdc++ 13 std::sort,100000,176,1000176,32,26,0
+MSVC STL std::sort,100000,176,1000176,37,18,0
+libc++ std::sort<int> (bitset partition),100000,177,1000177,32,19,0
+libc++ std::sort, user comparator,100000,177,1000177,32,20,0
+libstdc++ 13 std::sort,100000,177,1000177,32,27,0
+MSVC STL std::sort,100000,177,1000177,37,19,0
+libc++ std::sort<int> (bitset partition),100000,178,1000178,32,20,0
+libc++ std::sort, user comparator,100000,178,1000178,32,20,0
+libstdc++ 13 std::sort,100000,178,1000178,32,25,0
+MSVC STL std::sort,100000,178,1000178,37,18,0
+libc++ std::sort<int> (bitset partition),100000,179,1000179,32,20,0
+libc++ std::sort, user comparator,100000,179,1000179,32,21,0
+libstdc++ 13 std::sort,100000,179,1000179,32,25,0
+MSVC STL std::sort,100000,179,1000179,37,18,0
+libc++ std::sort<int> (bitset partition),100000,180,1000180,32,22,0
+libc++ std::sort, user comparator,100000,180,1000180,32,19,0
+libstdc++ 13 std::sort,100000,180,1000180,32,24,0
+MSVC STL std::sort,100000,180,1000180,37,18,0
+libc++ std::sort<int> (bitset partition),100000,181,1000181,32,20,0
+libc++ std::sort, user comparator,100000,181,1000181,32,20,0
+libstdc++ 13 std::sort,100000,181,1000181,32,27,0
+MSVC STL std::sort,100000,181,1000181,37,19,0
+libc++ std::sort<int> (bitset partition),100000,182,1000182,32,20,0
+libc++ std::sort, user comparator,100000,182,1000182,32,21,0
+libstdc++ 13 std::sort,100000,182,1000182,32,25,0
+MSVC STL std::sort,100000,182,1000182,37,18,0
+libc++ std::sort<int> (bitset partition),100000,183,1000183,32,21,0
+libc++ std::sort, user comparator,100000,183,1000183,32,22,0
+libstdc++ 13 std::sort,100000,183,1000183,32,25,0
+MSVC STL std::sort,100000,183,1000183,37,19,0
+libc++ std::sort<int> (bitset partition),100000,184,1000184,32,21,0
+libc++ std::sort, user comparator,100000,184,1000184,32,21,0
+libstdc++ 13 std::sort,100000,184,1000184,32,25,0
+MSVC STL std::sort,100000,184,1000184,37,17,0
+libc++ std::sort<int> (bitset partition),100000,185,1000185,32,22,0
+libc++ std::sort, user comparator,100000,185,1000185,32,21,0
+libstdc++ 13 std::sort,100000,185,1000185,32,23,0
+MSVC STL std::sort,100000,185,1000185,37,18,0
+libc++ std::sort<int> (bitset partition),100000,186,1000186,32,20,0
+libc++ std::sort, user comparator,100000,186,1000186,32,20,0
+libstdc++ 13 std::sort,100000,186,1000186,32,25,0
+MSVC STL std::sort,100000,186,1000186,37,18,0
+libc++ std::sort<int> (bitset partition),100000,187,1000187,32,20,0
+libc++ std::sort, user comparator,100000,187,1000187,32,20,0
+libstdc++ 13 std::sort,100000,187,1000187,32,24,0
+MSVC STL std::sort,100000,187,1000187,37,19,0
+libc++ std::sort<int> (bitset partition),100000,188,1000188,32,20,0
+libc++ std::sort, user comparator,100000,188,1000188,32,20,0
+libstdc++ 13 std::sort,100000,188,1000188,32,24,0
+MSVC STL std::sort,100000,188,1000188,37,19,0
+libc++ std::sort<int> (bitset partition),100000,189,1000189,32,20,0
+libc++ std::sort, user comparator,100000,189,1000189,32,19,0
+libstdc++ 13 std::sort,100000,189,1000189,32,28,0
+MSVC STL std::sort,100000,189,1000189,37,18,0
+libc++ std::sort<int> (bitset partition),100000,190,1000190,32,21,0
+libc++ std::sort, user comparator,100000,190,1000190,32,21,0
+libstdc++ 13 std::sort,100000,190,1000190,32,27,0
+MSVC STL std::sort,100000,190,1000190,37,17,0
+libc++ std::sort<int> (bitset partition),100000,191,1000191,32,19,0
+libc++ std::sort, user comparator,100000,191,1000191,32,21,0
+libstdc++ 13 std::sort,100000,191,1000191,32,25,0
+MSVC STL std::sort,100000,191,1000191,37,17,0
+libc++ std::sort<int> (bitset partition),100000,192,1000192,32,19,0
+libc++ std::sort, user comparator,100000,192,1000192,32,21,0
+libstdc++ 13 std::sort,100000,192,1000192,32,26,0
+MSVC STL std::sort,100000,192,1000192,37,19,0
+libc++ std::sort<int> (bitset partition),100000,193,1000193,32,21,0
+libc++ std::sort, user comparator,100000,193,1000193,32,20,0
+libstdc++ 13 std::sort,100000,193,1000193,32,28,0
+MSVC STL std::sort,100000,193,1000193,37,20,0
+libc++ std::sort<int> (bitset partition),100000,194,1000194,32,21,0
+libc++ std::sort, user comparator,100000,194,1000194,32,21,0
+libstdc++ 13 std::sort,100000,194,1000194,32,25,0
+MSVC STL std::sort,100000,194,1000194,37,18,0
+libc++ std::sort<int> (bitset partition),100000,195,1000195,32,21,0
+libc++ std::sort, user comparator,100000,195,1000195,32,19,0
+libstdc++ 13 std::sort,100000,195,1000195,32,25,0
+MSVC STL std::sort,100000,195,1000195,37,20,0
+libc++ std::sort<int> (bitset partition),100000,196,1000196,32,22,0
+libc++ std::sort, user comparator,100000,196,1000196,32,20,0
+libstdc++ 13 std::sort,100000,196,1000196,32,25,0
+MSVC STL std::sort,100000,196,1000196,37,18,0
+libc++ std::sort<int> (bitset partition),100000,197,1000197,32,20,0
+libc++ std::sort, user comparator,100000,197,1000197,32,21,0
+libstdc++ 13 std::sort,100000,197,1000197,32,25,0
+MSVC STL std::sort,100000,197,1000197,37,18,0
+libc++ std::sort<int> (bitset partition),100000,198,1000198,32,21,0
+libc++ std::sort, user comparator,100000,198,1000198,32,21,0
+libstdc++ 13 std::sort,100000,198,1000198,32,25,0
+MSVC STL std::sort,100000,198,1000198,37,19,0
+libc++ std::sort<int> (bitset partition),100000,199,1000199,32,19,0
+libc++ std::sort, user comparator,100000,199,1000199,32,19,0
+libstdc++ 13 std::sort,100000,199,1000199,32,26,0
+MSVC STL std::sort,100000,199,1000199,37,18,0
+libc++ std::sort<int> (bitset partition),1000000,0,2000000,38,25,0
+libc++ std::sort, user comparator,1000000,0,2000000,38,26,0
+libstdc++ 13 std::sort,1000000,0,2000000,38,34,0
+MSVC STL std::sort,1000000,0,2000000,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,1,2000001,38,26,0
+libc++ std::sort, user comparator,1000000,1,2000001,38,26,0
+libstdc++ 13 std::sort,1000000,1,2000001,38,31,0
+MSVC STL std::sort,1000000,1,2000001,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,2,2000002,38,25,0
+libc++ std::sort, user comparator,1000000,2,2000002,38,26,0
+libstdc++ 13 std::sort,1000000,2,2000002,38,33,0
+MSVC STL std::sort,1000000,2,2000002,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,3,2000003,38,29,0
+libc++ std::sort, user comparator,1000000,3,2000003,38,26,0
+libstdc++ 13 std::sort,1000000,3,2000003,38,35,0
+MSVC STL std::sort,1000000,3,2000003,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,4,2000004,38,27,0
+libc++ std::sort, user comparator,1000000,4,2000004,38,27,0
+libstdc++ 13 std::sort,1000000,4,2000004,38,34,0
+MSVC STL std::sort,1000000,4,2000004,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,5,2000005,38,27,0
+libc++ std::sort, user comparator,1000000,5,2000005,38,27,0
+libstdc++ 13 std::sort,1000000,5,2000005,38,36,0
+MSVC STL std::sort,1000000,5,2000005,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,6,2000006,38,28,0
+libc++ std::sort, user comparator,1000000,6,2000006,38,25,0
+libstdc++ 13 std::sort,1000000,6,2000006,38,34,0
+MSVC STL std::sort,1000000,6,2000006,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,7,2000007,38,27,0
+libc++ std::sort, user comparator,1000000,7,2000007,38,26,0
+libstdc++ 13 std::sort,1000000,7,2000007,38,32,0
+MSVC STL std::sort,1000000,7,2000007,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,8,2000008,38,26,0
+libc++ std::sort, user comparator,1000000,8,2000008,38,27,0
+libstdc++ 13 std::sort,1000000,8,2000008,38,35,0
+MSVC STL std::sort,1000000,8,2000008,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,9,2000009,38,25,0
+libc++ std::sort, user comparator,1000000,9,2000009,38,27,0
+libstdc++ 13 std::sort,1000000,9,2000009,38,34,0
+MSVC STL std::sort,1000000,9,2000009,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,10,2000010,38,26,0
+libc++ std::sort, user comparator,1000000,10,2000010,38,25,0
+libstdc++ 13 std::sort,1000000,10,2000010,38,34,0
+MSVC STL std::sort,1000000,10,2000010,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,11,2000011,38,26,0
+libc++ std::sort, user comparator,1000000,11,2000011,38,26,0
+libstdc++ 13 std::sort,1000000,11,2000011,38,33,0
+MSVC STL std::sort,1000000,11,2000011,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,12,2000012,38,26,0
+libc++ std::sort, user comparator,1000000,12,2000012,38,25,0
+libstdc++ 13 std::sort,1000000,12,2000012,38,32,0
+MSVC STL std::sort,1000000,12,2000012,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,13,2000013,38,26,0
+libc++ std::sort, user comparator,1000000,13,2000013,38,27,0
+libstdc++ 13 std::sort,1000000,13,2000013,38,31,0
+MSVC STL std::sort,1000000,13,2000013,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,14,2000014,38,25,0
+libc++ std::sort, user comparator,1000000,14,2000014,38,25,0
+libstdc++ 13 std::sort,1000000,14,2000014,38,33,0
+MSVC STL std::sort,1000000,14,2000014,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,15,2000015,38,26,0
+libc++ std::sort, user comparator,1000000,15,2000015,38,26,0
+libstdc++ 13 std::sort,1000000,15,2000015,38,32,0
+MSVC STL std::sort,1000000,15,2000015,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,16,2000016,38,26,0
+libc++ std::sort, user comparator,1000000,16,2000016,38,25,0
+libstdc++ 13 std::sort,1000000,16,2000016,38,32,0
+MSVC STL std::sort,1000000,16,2000016,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,17,2000017,38,26,0
+libc++ std::sort, user comparator,1000000,17,2000017,38,27,0
+libstdc++ 13 std::sort,1000000,17,2000017,38,34,0
+MSVC STL std::sort,1000000,17,2000017,45,26,0
+libc++ std::sort<int> (bitset partition),1000000,18,2000018,38,25,0
+libc++ std::sort, user comparator,1000000,18,2000018,38,25,0
+libstdc++ 13 std::sort,1000000,18,2000018,38,34,0
+MSVC STL std::sort,1000000,18,2000018,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,19,2000019,38,27,0
+libc++ std::sort, user comparator,1000000,19,2000019,38,26,0
+libstdc++ 13 std::sort,1000000,19,2000019,38,34,0
+MSVC STL std::sort,1000000,19,2000019,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,20,2000020,38,24,0
+libc++ std::sort, user comparator,1000000,20,2000020,38,27,0
+libstdc++ 13 std::sort,1000000,20,2000020,38,32,0
+MSVC STL std::sort,1000000,20,2000020,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,21,2000021,38,27,0
+libc++ std::sort, user comparator,1000000,21,2000021,38,27,0
+libstdc++ 13 std::sort,1000000,21,2000021,38,31,0
+MSVC STL std::sort,1000000,21,2000021,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,22,2000022,38,27,0
+libc++ std::sort, user comparator,1000000,22,2000022,38,26,0
+libstdc++ 13 std::sort,1000000,22,2000022,38,34,0
+MSVC STL std::sort,1000000,22,2000022,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,23,2000023,38,25,0
+libc++ std::sort, user comparator,1000000,23,2000023,38,28,0
+libstdc++ 13 std::sort,1000000,23,2000023,38,30,0
+MSVC STL std::sort,1000000,23,2000023,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,24,2000024,38,26,0
+libc++ std::sort, user comparator,1000000,24,2000024,38,27,0
+libstdc++ 13 std::sort,1000000,24,2000024,38,34,0
+MSVC STL std::sort,1000000,24,2000024,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,25,2000025,38,27,0
+libc++ std::sort, user comparator,1000000,25,2000025,38,26,0
+libstdc++ 13 std::sort,1000000,25,2000025,38,32,0
+MSVC STL std::sort,1000000,25,2000025,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,26,2000026,38,26,0
+libc++ std::sort, user comparator,1000000,26,2000026,38,27,0
+libstdc++ 13 std::sort,1000000,26,2000026,38,34,0
+MSVC STL std::sort,1000000,26,2000026,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,27,2000027,38,29,0
+libc++ std::sort, user comparator,1000000,27,2000027,38,25,0
+libstdc++ 13 std::sort,1000000,27,2000027,38,33,0
+MSVC STL std::sort,1000000,27,2000027,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,28,2000028,38,25,0
+libc++ std::sort, user comparator,1000000,28,2000028,38,25,0
+libstdc++ 13 std::sort,1000000,28,2000028,38,36,0
+MSVC STL std::sort,1000000,28,2000028,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,29,2000029,38,26,0
+libc++ std::sort, user comparator,1000000,29,2000029,38,27,0
+libstdc++ 13 std::sort,1000000,29,2000029,38,32,0
+MSVC STL std::sort,1000000,29,2000029,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,30,2000030,38,25,0
+libc++ std::sort, user comparator,1000000,30,2000030,38,25,0
+libstdc++ 13 std::sort,1000000,30,2000030,38,32,0
+MSVC STL std::sort,1000000,30,2000030,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,31,2000031,38,26,0
+libc++ std::sort, user comparator,1000000,31,2000031,38,27,0
+libstdc++ 13 std::sort,1000000,31,2000031,38,33,0
+MSVC STL std::sort,1000000,31,2000031,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,32,2000032,38,25,0
+libc++ std::sort, user comparator,1000000,32,2000032,38,25,0
+libstdc++ 13 std::sort,1000000,32,2000032,38,32,0
+MSVC STL std::sort,1000000,32,2000032,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,33,2000033,38,25,0
+libc++ std::sort, user comparator,1000000,33,2000033,38,27,0
+libstdc++ 13 std::sort,1000000,33,2000033,38,32,0
+MSVC STL std::sort,1000000,33,2000033,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,34,2000034,38,26,0
+libc++ std::sort, user comparator,1000000,34,2000034,38,25,0
+libstdc++ 13 std::sort,1000000,34,2000034,38,34,0
+MSVC STL std::sort,1000000,34,2000034,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,35,2000035,38,25,0
+libc++ std::sort, user comparator,1000000,35,2000035,38,26,0
+libstdc++ 13 std::sort,1000000,35,2000035,38,32,0
+MSVC STL std::sort,1000000,35,2000035,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,36,2000036,38,27,0
+libc++ std::sort, user comparator,1000000,36,2000036,38,25,0
+libstdc++ 13 std::sort,1000000,36,2000036,38,32,0
+MSVC STL std::sort,1000000,36,2000036,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,37,2000037,38,26,0
+libc++ std::sort, user comparator,1000000,37,2000037,38,26,0
+libstdc++ 13 std::sort,1000000,37,2000037,38,33,0
+MSVC STL std::sort,1000000,37,2000037,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,38,2000038,38,27,0
+libc++ std::sort, user comparator,1000000,38,2000038,38,25,0
+libstdc++ 13 std::sort,1000000,38,2000038,38,35,0
+MSVC STL std::sort,1000000,38,2000038,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,39,2000039,38,25,0
+libc++ std::sort, user comparator,1000000,39,2000039,38,26,0
+libstdc++ 13 std::sort,1000000,39,2000039,38,33,0
+MSVC STL std::sort,1000000,39,2000039,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,40,2000040,38,28,0
+libc++ std::sort, user comparator,1000000,40,2000040,38,26,0
+libstdc++ 13 std::sort,1000000,40,2000040,38,33,0
+MSVC STL std::sort,1000000,40,2000040,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,41,2000041,38,26,0
+libc++ std::sort, user comparator,1000000,41,2000041,38,25,0
+libstdc++ 13 std::sort,1000000,41,2000041,38,35,0
+MSVC STL std::sort,1000000,41,2000041,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,42,2000042,38,26,0
+libc++ std::sort, user comparator,1000000,42,2000042,38,28,0
+libstdc++ 13 std::sort,1000000,42,2000042,38,31,0
+MSVC STL std::sort,1000000,42,2000042,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,43,2000043,38,26,0
+libc++ std::sort, user comparator,1000000,43,2000043,38,26,0
+libstdc++ 13 std::sort,1000000,43,2000043,38,33,0
+MSVC STL std::sort,1000000,43,2000043,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,44,2000044,38,25,0
+libc++ std::sort, user comparator,1000000,44,2000044,38,25,0
+libstdc++ 13 std::sort,1000000,44,2000044,38,31,0
+MSVC STL std::sort,1000000,44,2000044,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,45,2000045,38,26,0
+libc++ std::sort, user comparator,1000000,45,2000045,38,25,0
+libstdc++ 13 std::sort,1000000,45,2000045,38,33,0
+MSVC STL std::sort,1000000,45,2000045,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,46,2000046,38,25,0
+libc++ std::sort, user comparator,1000000,46,2000046,38,25,0
+libstdc++ 13 std::sort,1000000,46,2000046,38,35,0
+MSVC STL std::sort,1000000,46,2000046,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,47,2000047,38,27,0
+libc++ std::sort, user comparator,1000000,47,2000047,38,28,0
+libstdc++ 13 std::sort,1000000,47,2000047,38,34,0
+MSVC STL std::sort,1000000,47,2000047,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,48,2000048,38,25,0
+libc++ std::sort, user comparator,1000000,48,2000048,38,26,0
+libstdc++ 13 std::sort,1000000,48,2000048,38,32,0
+MSVC STL std::sort,1000000,48,2000048,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,49,2000049,38,25,0
+libc++ std::sort, user comparator,1000000,49,2000049,38,27,0
+libstdc++ 13 std::sort,1000000,49,2000049,38,32,0
+MSVC STL std::sort,1000000,49,2000049,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,50,2000050,38,26,0
+libc++ std::sort, user comparator,1000000,50,2000050,38,26,0
+libstdc++ 13 std::sort,1000000,50,2000050,38,33,0
+MSVC STL std::sort,1000000,50,2000050,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,51,2000051,38,26,0
+libc++ std::sort, user comparator,1000000,51,2000051,38,27,0
+libstdc++ 13 std::sort,1000000,51,2000051,38,34,0
+MSVC STL std::sort,1000000,51,2000051,45,26,0
+libc++ std::sort<int> (bitset partition),1000000,52,2000052,38,26,0
+libc++ std::sort, user comparator,1000000,52,2000052,38,25,0
+libstdc++ 13 std::sort,1000000,52,2000052,38,33,0
+MSVC STL std::sort,1000000,52,2000052,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,53,2000053,38,26,0
+libc++ std::sort, user comparator,1000000,53,2000053,38,25,0
+libstdc++ 13 std::sort,1000000,53,2000053,38,32,0
+MSVC STL std::sort,1000000,53,2000053,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,54,2000054,38,25,0
+libc++ std::sort, user comparator,1000000,54,2000054,38,27,0
+libstdc++ 13 std::sort,1000000,54,2000054,38,34,0
+MSVC STL std::sort,1000000,54,2000054,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,55,2000055,38,26,0
+libc++ std::sort, user comparator,1000000,55,2000055,38,26,0
+libstdc++ 13 std::sort,1000000,55,2000055,38,32,0
+MSVC STL std::sort,1000000,55,2000055,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,56,2000056,38,26,0
+libc++ std::sort, user comparator,1000000,56,2000056,38,26,0
+libstdc++ 13 std::sort,1000000,56,2000056,38,32,0
+MSVC STL std::sort,1000000,56,2000056,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,57,2000057,38,26,0
+libc++ std::sort, user comparator,1000000,57,2000057,38,26,0
+libstdc++ 13 std::sort,1000000,57,2000057,38,35,0
+MSVC STL std::sort,1000000,57,2000057,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,58,2000058,38,26,0
+libc++ std::sort, user comparator,1000000,58,2000058,38,28,0
+libstdc++ 13 std::sort,1000000,58,2000058,38,34,0
+MSVC STL std::sort,1000000,58,2000058,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,59,2000059,38,25,0
+libc++ std::sort, user comparator,1000000,59,2000059,38,27,0
+libstdc++ 13 std::sort,1000000,59,2000059,38,32,0
+MSVC STL std::sort,1000000,59,2000059,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,60,2000060,38,27,0
+libc++ std::sort, user comparator,1000000,60,2000060,38,28,0
+libstdc++ 13 std::sort,1000000,60,2000060,38,33,0
+MSVC STL std::sort,1000000,60,2000060,45,26,0
+libc++ std::sort<int> (bitset partition),1000000,61,2000061,38,25,0
+libc++ std::sort, user comparator,1000000,61,2000061,38,26,0
+libstdc++ 13 std::sort,1000000,61,2000061,38,32,0
+MSVC STL std::sort,1000000,61,2000061,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,62,2000062,38,26,0
+libc++ std::sort, user comparator,1000000,62,2000062,38,26,0
+libstdc++ 13 std::sort,1000000,62,2000062,38,34,0
+MSVC STL std::sort,1000000,62,2000062,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,63,2000063,38,26,0
+libc++ std::sort, user comparator,1000000,63,2000063,38,26,0
+libstdc++ 13 std::sort,1000000,63,2000063,38,36,0
+MSVC STL std::sort,1000000,63,2000063,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,64,2000064,38,25,0
+libc++ std::sort, user comparator,1000000,64,2000064,38,25,0
+libstdc++ 13 std::sort,1000000,64,2000064,38,33,0
+MSVC STL std::sort,1000000,64,2000064,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,65,2000065,38,25,0
+libc++ std::sort, user comparator,1000000,65,2000065,38,25,0
+libstdc++ 13 std::sort,1000000,65,2000065,38,33,0
+MSVC STL std::sort,1000000,65,2000065,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,66,2000066,38,25,0
+libc++ std::sort, user comparator,1000000,66,2000066,38,27,0
+libstdc++ 13 std::sort,1000000,66,2000066,38,32,0
+MSVC STL std::sort,1000000,66,2000066,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,67,2000067,38,25,0
+libc++ std::sort, user comparator,1000000,67,2000067,38,25,0
+libstdc++ 13 std::sort,1000000,67,2000067,38,34,0
+MSVC STL std::sort,1000000,67,2000067,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,68,2000068,38,26,0
+libc++ std::sort, user comparator,1000000,68,2000068,38,28,0
+libstdc++ 13 std::sort,1000000,68,2000068,38,32,0
+MSVC STL std::sort,1000000,68,2000068,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,69,2000069,38,26,0
+libc++ std::sort, user comparator,1000000,69,2000069,38,25,0
+libstdc++ 13 std::sort,1000000,69,2000069,38,33,0
+MSVC STL std::sort,1000000,69,2000069,45,26,0
+libc++ std::sort<int> (bitset partition),1000000,70,2000070,38,26,0
+libc++ std::sort, user comparator,1000000,70,2000070,38,25,0
+libstdc++ 13 std::sort,1000000,70,2000070,38,33,0
+MSVC STL std::sort,1000000,70,2000070,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,71,2000071,38,27,0
+libc++ std::sort, user comparator,1000000,71,2000071,38,26,0
+libstdc++ 13 std::sort,1000000,71,2000071,38,36,0
+MSVC STL std::sort,1000000,71,2000071,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,72,2000072,38,25,0
+libc++ std::sort, user comparator,1000000,72,2000072,38,26,0
+libstdc++ 13 std::sort,1000000,72,2000072,38,33,0
+MSVC STL std::sort,1000000,72,2000072,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,73,2000073,38,25,0
+libc++ std::sort, user comparator,1000000,73,2000073,38,25,0
+libstdc++ 13 std::sort,1000000,73,2000073,38,32,0
+MSVC STL std::sort,1000000,73,2000073,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,74,2000074,38,28,0
+libc++ std::sort, user comparator,1000000,74,2000074,38,26,0
+libstdc++ 13 std::sort,1000000,74,2000074,38,37,0
+MSVC STL std::sort,1000000,74,2000074,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,75,2000075,38,25,0
+libc++ std::sort, user comparator,1000000,75,2000075,38,25,0
+libstdc++ 13 std::sort,1000000,75,2000075,38,33,0
+MSVC STL std::sort,1000000,75,2000075,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,76,2000076,38,27,0
+libc++ std::sort, user comparator,1000000,76,2000076,38,25,0
+libstdc++ 13 std::sort,1000000,76,2000076,38,32,0
+MSVC STL std::sort,1000000,76,2000076,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,77,2000077,38,26,0
+libc++ std::sort, user comparator,1000000,77,2000077,38,27,0
+libstdc++ 13 std::sort,1000000,77,2000077,38,33,0
+MSVC STL std::sort,1000000,77,2000077,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,78,2000078,38,26,0
+libc++ std::sort, user comparator,1000000,78,2000078,38,27,0
+libstdc++ 13 std::sort,1000000,78,2000078,38,34,0
+MSVC STL std::sort,1000000,78,2000078,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,79,2000079,38,26,0
+libc++ std::sort, user comparator,1000000,79,2000079,38,26,0
+libstdc++ 13 std::sort,1000000,79,2000079,38,36,0
+MSVC STL std::sort,1000000,79,2000079,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,80,2000080,38,27,0
+libc++ std::sort, user comparator,1000000,80,2000080,38,26,0
+libstdc++ 13 std::sort,1000000,80,2000080,38,33,0
+MSVC STL std::sort,1000000,80,2000080,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,81,2000081,38,25,0
+libc++ std::sort, user comparator,1000000,81,2000081,38,26,0
+libstdc++ 13 std::sort,1000000,81,2000081,38,31,0
+MSVC STL std::sort,1000000,81,2000081,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,82,2000082,38,26,0
+libc++ std::sort, user comparator,1000000,82,2000082,38,26,0
+libstdc++ 13 std::sort,1000000,82,2000082,38,34,0
+MSVC STL std::sort,1000000,82,2000082,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,83,2000083,38,26,0
+libc++ std::sort, user comparator,1000000,83,2000083,38,25,0
+libstdc++ 13 std::sort,1000000,83,2000083,38,32,0
+MSVC STL std::sort,1000000,83,2000083,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,84,2000084,38,26,0
+libc++ std::sort, user comparator,1000000,84,2000084,38,26,0
+libstdc++ 13 std::sort,1000000,84,2000084,38,32,0
+MSVC STL std::sort,1000000,84,2000084,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,85,2000085,38,27,0
+libc++ std::sort, user comparator,1000000,85,2000085,38,27,0
+libstdc++ 13 std::sort,1000000,85,2000085,38,34,0
+MSVC STL std::sort,1000000,85,2000085,45,26,0
+libc++ std::sort<int> (bitset partition),1000000,86,2000086,38,26,0
+libc++ std::sort, user comparator,1000000,86,2000086,38,27,0
+libstdc++ 13 std::sort,1000000,86,2000086,38,35,0
+MSVC STL std::sort,1000000,86,2000086,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,87,2000087,38,25,0
+libc++ std::sort, user comparator,1000000,87,2000087,38,26,0
+libstdc++ 13 std::sort,1000000,87,2000087,38,33,0
+MSVC STL std::sort,1000000,87,2000087,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,88,2000088,38,26,0
+libc++ std::sort, user comparator,1000000,88,2000088,38,26,0
+libstdc++ 13 std::sort,1000000,88,2000088,38,35,0
+MSVC STL std::sort,1000000,88,2000088,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,89,2000089,38,26,0
+libc++ std::sort, user comparator,1000000,89,2000089,38,26,0
+libstdc++ 13 std::sort,1000000,89,2000089,38,32,0
+MSVC STL std::sort,1000000,89,2000089,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,90,2000090,38,27,0
+libc++ std::sort, user comparator,1000000,90,2000090,38,25,0
+libstdc++ 13 std::sort,1000000,90,2000090,38,32,0
+MSVC STL std::sort,1000000,90,2000090,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,91,2000091,38,25,0
+libc++ std::sort, user comparator,1000000,91,2000091,38,26,0
+libstdc++ 13 std::sort,1000000,91,2000091,38,32,0
+MSVC STL std::sort,1000000,91,2000091,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,92,2000092,38,26,0
+libc++ std::sort, user comparator,1000000,92,2000092,38,26,0
+libstdc++ 13 std::sort,1000000,92,2000092,38,32,0
+MSVC STL std::sort,1000000,92,2000092,45,25,0
+libc++ std::sort<int> (bitset partition),1000000,93,2000093,38,26,0
+libc++ std::sort, user comparator,1000000,93,2000093,38,25,0
+libstdc++ 13 std::sort,1000000,93,2000093,38,33,0
+MSVC STL std::sort,1000000,93,2000093,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,94,2000094,38,27,0
+libc++ std::sort, user comparator,1000000,94,2000094,38,25,0
+libstdc++ 13 std::sort,1000000,94,2000094,38,34,0
+MSVC STL std::sort,1000000,94,2000094,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,95,2000095,38,26,0
+libc++ std::sort, user comparator,1000000,95,2000095,38,25,0
+libstdc++ 13 std::sort,1000000,95,2000095,38,32,0
+MSVC STL std::sort,1000000,95,2000095,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,96,2000096,38,25,0
+libc++ std::sort, user comparator,1000000,96,2000096,38,26,0
+libstdc++ 13 std::sort,1000000,96,2000096,38,33,0
+MSVC STL std::sort,1000000,96,2000096,45,23,0
+libc++ std::sort<int> (bitset partition),1000000,97,2000097,38,27,0
+libc++ std::sort, user comparator,1000000,97,2000097,38,26,0
+libstdc++ 13 std::sort,1000000,97,2000097,38,36,0
+MSVC STL std::sort,1000000,97,2000097,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,98,2000098,38,27,0
+libc++ std::sort, user comparator,1000000,98,2000098,38,28,0
+libstdc++ 13 std::sort,1000000,98,2000098,38,32,0
+MSVC STL std::sort,1000000,98,2000098,45,24,0
+libc++ std::sort<int> (bitset partition),1000000,99,2000099,38,26,0
+libc++ std::sort, user comparator,1000000,99,2000099,38,26,0
+libstdc++ 13 std::sort,1000000,99,2000099,38,36,0
+MSVC STL std::sort,1000000,99,2000099,45,24,0
+libc++ std::sort<int> (bitset partition),10000000,0,3000000,46,33,0
+libc++ std::sort, user comparator,10000000,0,3000000,46,33,0
+libstdc++ 13 std::sort,10000000,0,3000000,46,42,0
+MSVC STL std::sort,10000000,0,3000000,53,31,0
+libc++ std::sort<int> (bitset partition),10000000,1,3000001,46,32,0
+libc++ std::sort, user comparator,10000000,1,3000001,46,31,0
+libstdc++ 13 std::sort,10000000,1,3000001,46,43,0
+MSVC STL std::sort,10000000,1,3000001,53,29,0
+libc++ std::sort<int> (bitset partition),10000000,2,3000002,46,32,0
+libc++ std::sort, user comparator,10000000,2,3000002,46,31,0
+libstdc++ 13 std::sort,10000000,2,3000002,46,42,0
+MSVC STL std::sort,10000000,2,3000002,53,30,0
+libc++ std::sort<int> (bitset partition),10000000,3,3000003,46,32,0
+libc++ std::sort, user comparator,10000000,3,3000003,46,32,0
+libstdc++ 13 std::sort,10000000,3,3000003,46,39,0
+MSVC STL std::sort,10000000,3,3000003,53,31,0
+libc++ std::sort<int> (bitset partition),10000000,4,3000004,46,30,0
+libc++ std::sort, user comparator,10000000,4,3000004,46,34,0
+libstdc++ 13 std::sort,10000000,4,3000004,46,40,0
+MSVC STL std::sort,10000000,4,3000004,53,29,0
+libc++ std::sort<int> (bitset partition),10000000,5,3000005,46,30,0
+libc++ std::sort, user comparator,10000000,5,3000005,46,30,0
+libstdc++ 13 std::sort,10000000,5,3000005,46,41,0
+MSVC STL std::sort,10000000,5,3000005,53,29,0
+libc++ std::sort<int> (bitset partition),10000000,6,3000006,46,31,0
+libc++ std::sort, user comparator,10000000,6,3000006,46,31,0
+libstdc++ 13 std::sort,10000000,6,3000006,46,42,0
+MSVC STL std::sort,10000000,6,3000006,53,29,0
+libc++ std::sort<int> (bitset partition),10000000,7,3000007,46,32,0
+libc++ std::sort, user comparator,10000000,7,3000007,46,32,0
+libstdc++ 13 std::sort,10000000,7,3000007,46,40,0
+MSVC STL std::sort,10000000,7,3000007,53,30,0
+libc++ std::sort<int> (bitset partition),10000000,8,3000008,46,32,0
+libc++ std::sort, user comparator,10000000,8,3000008,46,33,0
+libstdc++ 13 std::sort,10000000,8,3000008,46,42,0
+MSVC STL std::sort,10000000,8,3000008,53,29,0
+libc++ std::sort<int> (bitset partition),10000000,9,3000009,46,35,0
+libc++ std::sort, user comparator,10000000,9,3000009,46,31,0
+libstdc++ 13 std::sort,10000000,9,3000009,46,41,0
+MSVC STL std::sort,10000000,9,3000009,53,30,0
+libc++ std::sort<int> (bitset partition),10000000,10,3000010,46,31,0
+libc++ std::sort, user comparator,10000000,10,3000010,46,33,0
+libstdc++ 13 std::sort,10000000,10,3000010,46,39,0
+MSVC STL std::sort,10000000,10,3000010,53,31,0
+libc++ std::sort<int> (bitset partition),10000000,11,3000011,46,33,0
+libc++ std::sort, user comparator,10000000,11,3000011,46,32,0
+libstdc++ 13 std::sort,10000000,11,3000011,46,39,0
+MSVC STL std::sort,10000000,11,3000011,53,29,0
+libc++ std::sort<int> (bitset partition),10000000,12,3000012,46,31,0
+libc++ std::sort, user comparator,10000000,12,3000012,46,33,0
+libstdc++ 13 std::sort,10000000,12,3000012,46,41,0
+MSVC STL std::sort,10000000,12,3000012,53,30,0
+libc++ std::sort<int> (bitset partition),10000000,13,3000013,46,33,0
+libc++ std::sort, user comparator,10000000,13,3000013,46,30,0
+libstdc++ 13 std::sort,10000000,13,3000013,46,40,0
+MSVC STL std::sort,10000000,13,3000013,53,29,0
+libc++ std::sort<int> (bitset partition),10000000,14,3000014,46,32,0
+libc++ std::sort, user comparator,10000000,14,3000014,46,33,0
+libstdc++ 13 std::sort,10000000,14,3000014,46,41,0
+MSVC STL std::sort,10000000,14,3000014,53,30,0
+libc++ std::sort<int> (bitset partition),10000000,15,3000015,46,32,0
+libc++ std::sort, user comparator,10000000,15,3000015,46,30,0
+libstdc++ 13 std::sort,10000000,15,3000015,46,41,0
+MSVC STL std::sort,10000000,15,3000015,53,32,0
+libc++ std::sort<int> (bitset partition),10000000,16,3000016,46,31,0
+libc++ std::sort, user comparator,10000000,16,3000016,46,30,0
+libstdc++ 13 std::sort,10000000,16,3000016,46,39,0
+MSVC STL std::sort,10000000,16,3000016,53,29,0
+libc++ std::sort<int> (bitset partition),10000000,17,3000017,46,32,0
+libc++ std::sort, user comparator,10000000,17,3000017,46,33,0
+libstdc++ 13 std::sort,10000000,17,3000017,46,39,0
+MSVC STL std::sort,10000000,17,3000017,53,30,0
+libc++ std::sort<int> (bitset partition),10000000,18,3000018,46,31,0
+libc++ std::sort, user comparator,10000000,18,3000018,46,32,0
+libstdc++ 13 std::sort,10000000,18,3000018,46,39,0
+MSVC STL std::sort,10000000,18,3000018,53,29,0
+libc++ std::sort<int> (bitset partition),10000000,19,3000019,46,31,0
+libc++ std::sort, user comparator,10000000,19,3000019,46,31,0
+libstdc++ 13 std::sort,10000000,19,3000019,46,37,0
+MSVC STL std::sort,10000000,19,3000019,53,31,0

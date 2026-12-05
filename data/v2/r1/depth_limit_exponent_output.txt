@@ -1,0 +1,7 @@
+std::sort (three-type matrix M(theta)):
+  min_(theta>1) alpha = 0.481146459 at theta = 2.953447343; alpha(theta -+ 0.01) = 0.48115644, 0.48115641
+  alpha(1) = 1.0, alpha(10) = 3.1501495, rho(theta*) = 0.42450385
+variant (rho = 2g = 12/((theta+2)(theta+3))):
+  min_(theta>1) alpha = 0.3472200203 at theta = 3.313781436; alpha(theta -+ 0.01) = 0.34722876, 0.34722874
+  alpha(1) = 1.0, alpha(10) = 2.5991206, rho(theta*) = 0.35767453
+alpha at theta = 2.953 (std::sort): 0.481146479

@@ -1,0 +1,16 @@
+Short quotations from GCC Bugzilla PR 57916, comment 0, by Alexey Tourbin (2013-07-17),
+https://gcc.gnu.org/bugzilla/show_bug.cgi?id=57916
+They are the sources of the four numbers of Section 2.3 of the paper that come from this Bugzilla entry
+(rows 78-81 of numbers/NUMBERS.md). Each quoted line is copied verbatim from the thread; the thread
+itself is not redistributed. code/fetch_third_party.sh downloads it, prints it with
+code/checks_libs/dump_bugzilla.py and checks that every quoted line below occurs in it.
+These quotations are not covered by the licences of this repository (LICENSE.md).
+
+Measurements show (see below) that this change improves std::sort running time by 2% to %3.
+#define N (64 << 20)
+(before the change)
+$ g++ -O2 test-sort.cc && ./a.out
+9.48
+(after the change)
+$ g++ -I. -O2 test-sort.cc && ./a.out
+9.29

@@ -1,0 +1,2 @@
+fb_v2 base_seed=202612050
+n=1000000 L=38 trials=60000 fallback=500 (0.00833, se 0.00037)  per fallback run: subarrays 1.606 (se 0.067), elements 35.73 (se 1.77), largest subarray seen 85

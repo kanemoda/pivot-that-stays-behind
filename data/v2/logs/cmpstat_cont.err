@@ -1,0 +1,2 @@
+#time n=1000000 first=700 runs=49300 threads=12 seconds=597.96
+#time n=10000000 first=0 runs=20000 threads=12 seconds=3178.25

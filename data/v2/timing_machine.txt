@@ -1,0 +1,37 @@
+compiler: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; timing built by build.sh: g++ -O2 -std=c++20
+pinned: taskset -c 2 (core 2; its SMT sibling is cpu 8, idle)
+C1: load average below 0.3 after 120 s of waiting
+== machine state before timing (2026-12-04T07:09:53+03:00)
+/proc/loadavg: 0.24 3.38 3.95 3/757 250820
+model name	: AMD Ryzen 5 3600 6-Core Processor
+kernel: 7.0.0-44-generic
+cpu0: governor=performance cur_freq_kHz=3901305 max_freq_kHz=4208451
+cpu1: governor=performance cur_freq_kHz=4170277 max_freq_kHz=4208451
+cpu10: governor=performance cur_freq_kHz=4192416 max_freq_kHz=4208451
+cpu11: governor=performance cur_freq_kHz=4192724 max_freq_kHz=4208451
+cpu2: governor=performance cur_freq_kHz=4170276 max_freq_kHz=4208451
+cpu3: governor=performance cur_freq_kHz=2205634 max_freq_kHz=4208451
+cpu4: governor=performance cur_freq_kHz=4190932 max_freq_kHz=4208451
+cpu5: governor=performance cur_freq_kHz=3507919 max_freq_kHz=4208451
+cpu6: governor=performance cur_freq_kHz=3809551 max_freq_kHz=4208451
+cpu7: governor=performance cur_freq_kHz=3734164 max_freq_kHz=4208451
+cpu8: governor=performance cur_freq_kHz=4193025 max_freq_kHz=4208451
+cpu9: governor=performance cur_freq_kHz=3619640 max_freq_kHz=4208451
+boost: 1
+== machine state after timing (2026-12-04T07:21:29+03:00)
+/proc/loadavg: 1.06 1.27 2.41 2/765 253430
+model name	: AMD Ryzen 5 3600 6-Core Processor
+kernel: 7.0.0-44-generic
+cpu0: governor=performance cur_freq_kHz=4141744 max_freq_kHz=4208451
+cpu1: governor=performance cur_freq_kHz=3973221 max_freq_kHz=4208451
+cpu10: governor=performance cur_freq_kHz=4194182 max_freq_kHz=4208451
+cpu11: governor=performance cur_freq_kHz=4192515 max_freq_kHz=4208451
+cpu2: governor=performance cur_freq_kHz=4193138 max_freq_kHz=4208451
+cpu3: governor=performance cur_freq_kHz=3595693 max_freq_kHz=4208451
+cpu4: governor=performance cur_freq_kHz=4192395 max_freq_kHz=4208451
+cpu5: governor=performance cur_freq_kHz=4187764 max_freq_kHz=4208451
+cpu6: governor=performance cur_freq_kHz=4192444 max_freq_kHz=4208451
+cpu7: governor=performance cur_freq_kHz=4202115 max_freq_kHz=4208451
+cpu8: governor=performance cur_freq_kHz=4198630 max_freq_kHz=4208451
+cpu9: governor=performance cur_freq_kHz=4189656 max_freq_kHz=4208451
+boost: 1

@@ -1,0 +1,47 @@
+n=1000000 limit=38 random inputs=20 (mt19937_64 seed 4242+n, as hist.cpp)
+ascending
+   code                   cmp/n        total cmp  max depth  fallback
+   real gcc 4.4.7         17.20         17196619       15.0      0/1
+   hist A                 17.20         17196619       15.0      0/1
+   real gcc 4.5.0         18.21         18208680       16.0      0/1
+   real gcc 4.8.1         18.21         18208680       16.0      0/1
+   hist B                 18.21         18208680       16.0      0/1
+   real gcc 4.8.2         18.17         18170260       16.0      0/1
+   hist C                 18.17         18170260       16.0      0/1
+   real gcc 4.8.3         25.60         25604781       30.0      0/1
+   real gcc 4.9.0         25.60         25604781       30.0      0/1
+   real gcc 13.3.0        25.60         25604781       30.0      0/1
+   hist D                 25.60         25604781       30.0      0/1
+   installed std::sort    25.60         25604781          -         -
+descending
+   code                   cmp/n        total cmp  max depth  fallback
+   real gcc 4.4.7         17.20         17196621       15.0      0/1
+   hist A                 17.20         17196621       15.0      0/1
+   real gcc 4.5.0         58.41         58410500       37.0      1/1
+   real gcc 4.8.1         58.41         58410500       37.0      1/1
+   hist B                 58.41         58410500       37.0      1/1
+   real gcc 4.8.2         18.13         18131082       15.0      0/1
+   hist C                 18.13         18131082       15.0      0/1
+   real gcc 4.8.3         18.13         18131082       15.0      0/1
+   real gcc 4.9.0         18.13         18131082       15.0      0/1
+   real gcc 13.3.0        18.13         18131082       15.0      0/1
+   hist D                 18.13         18131082       15.0      0/1
+   installed std::sort    18.13         18131082          -         -
+random
+   code                   cmp/n        total cmp  max depth  fallback
+   real gcc 4.4.7         24.37        487469629       34.0      0/20
+   hist A                 24.37        487469629       34.0      0/20
+   real gcc 4.5.0         25.93        518518458       37.0     16/20
+   real gcc 4.8.1         25.93        518518458       37.0     16/20
+   hist B                 25.93        518518458       37.0     16/20
+   real gcc 4.8.2         24.16        483198245       33.2      0/20
+   hist C                 24.16        483198245       33.2      0/20
+   real gcc 4.8.3         24.22        484402670       34.0      1/20
+   real gcc 4.9.0         24.22        484402670       34.0      1/20
+   real gcc 13.3.0        24.22        484402670       34.0      1/20
+   hist D                 24.22        484402670       34.0      1/20
+   installed std::sort    24.22        484402670          -         -
+
+real	0m13.647s
+user	0m13.567s
+sys	0m0.076s

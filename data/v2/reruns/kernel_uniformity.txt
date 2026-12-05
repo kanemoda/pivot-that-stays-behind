@@ -1,0 +1,8 @@
+m= 4: uniform in all 11 outcome classes (16 joint order classes; p=-1 keyed by (m,c))
+m= 5: uniform in all 21 outcome classes (64 joint order classes; p=-1 keyed by (m,c))
+m= 6: uniform in all 37 outcome classes (300 joint order classes; p=-1 keyed by (m,c))
+m= 7: uniform in all 59 outcome classes (1584 joint order classes; p=-1 keyed by (m,c))
+m= 8: uniform in all 88 outcome classes (9576 joint order classes; p=-1 keyed by (m,c))
+m= 9: uniform in all 126 outcome classes (65232 joint order classes; p=-1 keyed by (m,c))
+orders whose left child does not have its maximum at index 0: 0
+time 3.9 s
