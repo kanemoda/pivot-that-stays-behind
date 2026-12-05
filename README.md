@@ -12,7 +12,8 @@ becomes the larger of two random keys. Hence the height of the partition tree wi
 (0.8% of random inputs at n = 10⁶). The expected number of comparisons is (30/17) n ln n + O(n), against
 (12/7) n ln n + O(n) with the pivot in its final place (ratio 35/34). A patch that moves the pivot to its final
 place (`patch/introsort-pivot.diff`) makes 4.6-4.9% fewer comparisons on random input at n = 10⁵ to 10⁶ and was
-faster in 21 of 24 timing configurations.
+faster in 21 of 24 timing configurations (timed with an earlier form of the patch that makes the same
+comparisons and swaps).
 
 ## Layout
 
@@ -66,7 +67,8 @@ program and base seed behind each table.
 | Section 10, tests | `bin/sort_patch_test check`; `bin/sort_patch_test_dbg check`; `bin/d1_equal_keys_check > data/v2/r1/d1_equal_keys_check.txt` | 7 s; 4 min; 4 s |
 | derived numbers | `python3 code/sim/r1_analyze.py` (writes `data/v2/r1/r1_analysis.md`); `python3 code/sim/summary_counts.py > data/v2/summary_counts.txt` | 1 s |
 
-The stored outputs of `check_mid.py`, `kernel` and `sort_patch_test` are in `data/v2/reruns/`.
+The commands above write their outputs into `data/`; the stored outputs of `check_mid.py`, `kernel` and
+`sort_patch_test` are in `data/v2/reruns/`.
 
 ## The patch
 
@@ -96,6 +98,11 @@ hand-written standalone copies of `std::sort` of GCC 13.3 (`stl_algo.h` lines 85
 (`stl/inc/algorithm` lines 596, 8944-8965, 8968-8981, 8984-8998, 9001-9067, 9070-9076, 9079-9106, 9109-9114),
 with two counters (largest depth reached, heapsort fallbacks) where the library tests its depth budget. They
 are not distributed, so `build.sh` skips these two programs; their outputs are in `data/checks_libs/`.
+
+## Use of AI tools
+
+This work was done with help from AI assistants: Claude (Anthropic), both in chat and as Claude
+Code, and Gemini (Google).
 
 ## How to cite
 
