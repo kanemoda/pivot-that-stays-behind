@@ -33,7 +33,7 @@ an average-case analysis of libstdc++'s \code{std::sort}}
 \small ORCID \href{https://orcid.org/0009-0004-4442-9770}{0009-0004-4442-9770}\\
 \small \href{mailto:efedenizbaglar45@gmail.com}{\nolinkurl{efedenizbaglar45@gmail.com}}
 }
-\date{4 December 2026}
+\date{5 December 2026}
 
 \begin{document}
 \maketitle
@@ -1329,7 +1329,13 @@ those before it, so the pivot is excluded from both parts. No function is
 added, and \code{\_\_unguarded\_partition\_pivot}, which
 \code{std::nth\_element} also uses, is unchanged; the effect of the unplaced
 pivot on \code{std::nth\_element} is not analysed (Section~\ref{sec:open}).
-The patch is
+Jefferson advised in PR~57916 (comment~5) to rename the functions whose
+behaviour changes, because code compiled with different versions of the
+library may be linked together \cite{PR57916}; here no function changes its
+contract: the old and the new \code{\_\_introsort\_loop} both leave the range
+as blocks of at most $16$ keys, no key larger than a key of a later block,
+which is what \code{\_\_final\_insertion\_sort} relies on, so either may be
+linked. The patch is
 \par\noindent\begin{minipage}{\linewidth}\scriptsize
 \begin{verbatim}
 diff --git a/libstdc++-v3/include/bits/ranges_algo.h b/libstdc++-v3/include/bits/ranges_algo.h

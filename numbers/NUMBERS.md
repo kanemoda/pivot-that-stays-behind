@@ -23,7 +23,7 @@ compiler names); section, theorem, table and equation numbers; the bibliography.
 | 1 | `3.3691` | abstract, §1.1, §5.1, §7 (Cor. 3), Remark 7 context | numbers/technical_note.tex | `3.3691` |  |
 | 2 | `\tfrac{30}{17}` | abstract, §1, §1.1, §3, §9.2, §11 | numbers/technical_note.tex | `\tfrac{30}{17}` |  |
 | 3 | `\tfrac{12}{7}` | abstract, §1, §1.1, §3 | numbers/technical_note.tex | `\tfrac{12}{7}` |  |
-| 4 | `16` | §1 (subarrays of at most 16 keys), Table 2, §5 (tau = 16) | numbers/technical_note.tex | `16` |  |
+| 4 | `16` | §1 (subarrays of at most 16 keys), Table 2, §5 (tau = 16), §10 (blocks of at most 16 keys) | numbers/technical_note.tex | `16` |  |
 | 5 | `10^{13}` | §1, Remark 7 | numbers/technical_note.tex | `10^{13}` |  |
 | 6 | `10^{20}` | §1, Remark 7 | numbers/technical_note.tex | `10^{20}` |  |
 | 7 | `35/34` | §1, Remark 7, §9.2 | numbers/technical_note.tex | `35/34` |  |
